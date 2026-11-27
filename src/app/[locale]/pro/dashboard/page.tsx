@@ -507,6 +507,7 @@ export default async function ProDashboardPage({
               unsupportedFormatText={t("imagesUnsupportedFormat")}
               cameraLabel={t("takePhoto")}
               galleryLabel={t("chooseFromGallery")}
+              locale={locale}
             />
           </section>
 

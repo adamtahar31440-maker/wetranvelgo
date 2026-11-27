@@ -1,10 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { X, Loader2, Camera, Images } from "lucide-react";
+import { X, Loader2, Camera, Images, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { isUnsupportedImageFile, uploadImageFile } from "@/lib/image-upload";
 
 type UploadItem = { id: string; url: string; uploading: boolean; error?: string };
+
+// Reorder controls — the first photo is the fiche's main photo everywhere on
+// the site, so pros and the team need a way to pick it without re-uploading.
+type OrderStrings = { main: string; makeMain: string; moveBefore: string; moveAfter: string; remove: string };
+const ORDER_STRINGS: Record<string, OrderStrings> = {
+  fr: { main: "Principale", makeMain: "Mettre en photo principale", moveBefore: "Déplacer avant", moveAfter: "Déplacer après", remove: "Supprimer" },
+  en: { main: "Main", makeMain: "Set as main photo", moveBefore: "Move earlier", moveAfter: "Move later", remove: "Remove" },
+  es: { main: "Principal", makeMain: "Poner como foto principal", moveBefore: "Mover antes", moveAfter: "Mover después", remove: "Eliminar" },
+  de: { main: "Hauptfoto", makeMain: "Als Hauptfoto festlegen", moveBefore: "Nach vorne", moveAfter: "Nach hinten", remove: "Entfernen" },
+  it: { main: "Principale", makeMain: "Imposta come foto principale", moveBefore: "Sposta prima", moveAfter: "Sposta dopo", remove: "Rimuovi" },
+  pt: { main: "Principal", makeMain: "Definir como foto principal", moveBefore: "Mover para antes", moveAfter: "Mover para depois", remove: "Remover" },
+  ar: { main: "الرئيسية", makeMain: "تعيين كصورة رئيسية", moveBefore: "نقل إلى الأمام", moveAfter: "نقل إلى الخلف", remove: "حذف" },
+  he: { main: "ראשית", makeMain: "הגדר כתמונה ראשית", moveBefore: "הזז קדימה", moveAfter: "הזז אחורה", remove: "מחק" },
+  ru: { main: "Главное", makeMain: "Сделать главным фото", moveBefore: "Переместить раньше", moveAfter: "Переместить позже", remove: "Удалить" },
+  tr: { main: "Ana", makeMain: "Ana fotoğraf yap", moveBefore: "Öne taşı", moveAfter: "Arkaya taşı", remove: "Sil" },
+  zh: { main: "主图", makeMain: "设为主图", moveBefore: "前移", moveAfter: "后移", remove: "删除" },
+  ko: { main: "대표", makeMain: "대표 사진으로 설정", moveBefore: "앞으로 이동", moveAfter: "뒤로 이동", remove: "삭제" },
+};
 
 export function ImageUploader({
   label,
@@ -16,6 +34,7 @@ export function ImageUploader({
   fieldName = "images",
   cameraLabel = "Prendre une photo",
   galleryLabel = "Choisir dans la galerie",
+  locale = "fr",
 }: {
   label: string;
   hint?: string;
@@ -26,7 +45,9 @@ export function ImageUploader({
   fieldName?: string;
   cameraLabel?: string;
   galleryLabel?: string;
+  locale?: string;
 }) {
+  const o = ORDER_STRINGS[locale] ?? ORDER_STRINGS.fr;
   const [items, setItems] = useState<UploadItem[]>(
     defaultImages.map((url, i) => ({ id: `existing-${i}-${url}`, url, uploading: false }))
   );
@@ -87,6 +108,16 @@ export function ImageUploader({
 
   function removeItem(id: string) {
     setItems((prev) => prev.filter((it) => it.id !== id));
+  }
+
+  function moveItem(from: number, to: number) {
+    setItems((prev) => {
+      if (to < 0 || to >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
   }
 
   const readyUrls = items.filter((it) => !it.uploading && !it.error).map((it) => it.url);
@@ -153,8 +184,13 @@ export function ImageUploader({
 
       {items.length > 0 && (
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {items.map((it) => (
-            <div key={it.id} className="relative aspect-square overflow-hidden rounded-lg border border-black/10 bg-sand">
+          {items.map((it, index) => (
+            <div
+              key={it.id}
+              className={`relative aspect-square overflow-hidden rounded-lg border bg-sand ${
+                index === 0 ? "border-2 border-terracotta" : "border-black/10"
+              }`}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={it.url} alt="" className="h-full w-full object-cover" />
               {it.uploading && (
@@ -170,10 +206,52 @@ export function ImageUploader({
               <button
                 type="button"
                 onClick={() => removeItem(it.id)}
-                className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+                title={o.remove}
+                aria-label={o.remove}
+                className="absolute end-1 top-1 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80"
               >
-                <X size={12} />
+                <X size={14} />
               </button>
+              {index === 0 ? (
+                <span className="absolute start-1 top-1 inline-flex items-center gap-1 rounded-full bg-terracotta px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <Star size={10} fill="currentColor" aria-hidden />
+                  {o.main}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => moveItem(index, 0)}
+                  title={o.makeMain}
+                  aria-label={o.makeMain}
+                  className="absolute start-1 top-1 rounded-full bg-black/60 p-1.5 text-white hover:bg-terracotta"
+                >
+                  <Star size={14} aria-hidden />
+                </button>
+              )}
+              {items.length > 1 && (
+                <div className="absolute inset-x-1 bottom-1 flex justify-between">
+                  <button
+                    type="button"
+                    onClick={() => moveItem(index, index - 1)}
+                    disabled={index === 0}
+                    title={o.moveBefore}
+                    aria-label={o.moveBefore}
+                    className="rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 disabled:invisible"
+                  >
+                    <ChevronLeft size={14} className="rtl:rotate-180" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveItem(index, index + 1)}
+                    disabled={index === items.length - 1}
+                    title={o.moveAfter}
+                    aria-label={o.moveAfter}
+                    className="rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80 disabled:invisible"
+                  >
+                    <ChevronRight size={14} className="rtl:rotate-180" aria-hidden />
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>
