@@ -291,6 +291,18 @@ export default async function ProDashboardPage({
               <label className={labelClass}>{t("fieldName")}</label>
               <input name="name" defaultValue={myEstablishment.name.fr} className={inputClass} required />
             </div>
+            {/* Photos right after the name — they're what makes a fiche visible
+                (3+ required), so pros shouldn't have to scroll to find them. */}
+            <ImageUploader
+              label={t("fieldImages")}
+              defaultImages={myEstablishment.images ?? []}
+              max={maxPhotos}
+              limitReachedText={typeof maxPhotos === "number" ? t("imagesLimitReached", { max: maxPhotos }) : undefined}
+              unsupportedFormatText={t("imagesUnsupportedFormat")}
+              cameraLabel={t("takePhoto")}
+              galleryLabel={t("chooseFromGallery")}
+              locale={locale}
+            />
             <AiDescriptionField
               label={t("fieldDescription")}
               defaultValue={myEstablishment.description.fr}
@@ -498,17 +510,6 @@ export default async function ProDashboardPage({
                 </label>
               </div>
             </div>
-
-            <ImageUploader
-              label={t("fieldImages")}
-              defaultImages={myEstablishment.images ?? []}
-              max={maxPhotos}
-              limitReachedText={typeof maxPhotos === "number" ? t("imagesLimitReached", { max: maxPhotos }) : undefined}
-              unsupportedFormatText={t("imagesUnsupportedFormat")}
-              cameraLabel={t("takePhoto")}
-              galleryLabel={t("chooseFromGallery")}
-              locale={locale}
-            />
           </section>
 
           <section className="rounded-2xl border border-black/5 bg-white p-6">
