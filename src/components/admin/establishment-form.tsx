@@ -239,6 +239,13 @@ export function EstablishmentForm({
         <label className={labelClass}>Nom</label>
         <input name="name" defaultValue={frOrOriginal(establishment?.name)} className={inputClass} required />
       </div>
+      {/* Right after the name, as in the pro dashboard — photos gate public visibility. */}
+      <ImageUploader
+        label={t.images}
+        hint={t.imagesHint}
+        defaultImages={establishment?.images ?? []}
+        unsupportedFormatText={t.imagesUnsupportedFormat}
+      />
       <div>
         <label className={labelClass}>Description</label>
         <textarea name="description" defaultValue={frOrOriginal(establishment?.description)} rows={4} className={inputClass} />
@@ -430,13 +437,6 @@ export function EstablishmentForm({
           <input type="checkbox" name="featured" defaultChecked={!!establishment?.featured} /> Mis en avant
         </label>
       </section>
-
-      <ImageUploader
-        label={t.images}
-        hint={t.imagesHint}
-        defaultImages={establishment?.images ?? []}
-        unsupportedFormatText={t.imagesUnsupportedFormat}
-      />
 
       <SubmitButton label="Enregistrer" pendingLabel="Traduction et enregistrement en cours..." />
     </form>
