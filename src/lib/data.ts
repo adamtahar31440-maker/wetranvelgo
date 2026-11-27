@@ -8,8 +8,18 @@ import {
   siteSections,
   subcategories,
 } from "@/db/schema";
-import { desc, eq, and, asc } from "drizzle-orm";
+import { desc, eq, and, asc, sql } from "drizzle-orm";
 import { cache } from "react";
+import { MIN_DESCRIPTION_CHARS, MIN_GALLERY_PHOTOS } from "@/lib/profile-completion";
+
+// A pro's fiche only shows on the public site once its essentials are filled
+// in (at least MIN_GALLERY_PHOTOS photos + a real description) — SQL twin of
+// isPubliclyListed in profile-completion.ts, so listings filter in the query.
+// Admin-created fiches (no professionalId) are always listed.
+const publiclyListed = sql`(${establishments.professionalId} is null or (
+  jsonb_array_length(coalesce(${establishments.images}, '[]'::jsonb)) >= ${MIN_GALLERY_PHOTOS}
+  and char_length(btrim(regexp_replace(regexp_replace(coalesce(${establishments.description}->>'fr', ''), '<[^>]*>', ' ', 'g'), '[[:space:]]+', ' ', 'g'))) >= ${MIN_DESCRIPTION_CHARS}
+))`;
 
 // Cached per-request: layout, page and generateMetadata for a given [ville]
 // segment all need to resolve the same city, this dedupes those into one query.
@@ -80,7 +90,7 @@ export async function getEstablishments(opts: {
     conditions.push(eq(establishments.featured, true));
   }
 
-  conditions.push(eq(establishments.status, "active"));
+  conditions.push(eq(establishments.status, "active"), publiclyListed);
 
   const query = db
     .select()
@@ -94,11 +104,14 @@ export async function getEstablishments(opts: {
 
 // cityId narrows the lookup to one city's fiche when known (public site pages,
 // where slugs are only unique per city). Left out for the standalone QR/menu
-// routes, which look establishments up by slug alone across every city.
-export async function getEstablishmentBySlug(slug: string, cityId?: number) {
+// routes, which look establishments up by slug alone across every city —
+// those keep working for an incomplete fiche (the pro's printed QR code must
+// not break); only the public site pages pass publicOnly.
+export async function getEstablishmentBySlug(slug: string, cityId?: number, opts: { publicOnly?: boolean } = {}) {
   const db = getDb();
   const conditions = [eq(establishments.slug, slug), eq(establishments.status, "active")];
   if (cityId) conditions.push(eq(establishments.cityId, cityId));
+  if (opts.publicOnly) conditions.push(publiclyListed);
   const rows = await db
     .select()
     .from(establishments)
@@ -111,7 +124,7 @@ export async function getSimilarEstablishments(categoryId: number, cityId: numbe
   const rows = await db
     .select()
     .from(establishments)
-    .where(and(eq(establishments.categoryId, categoryId), eq(establishments.cityId, cityId), eq(establishments.status, "active")))
+    .where(and(eq(establishments.categoryId, categoryId), eq(establishments.cityId, cityId), eq(establishments.status, "active"), publiclyListed))
     .limit(limit + 1);
   return rows.filter((r) => r.slug !== excludeSlug).slice(0, limit);
 }
@@ -122,7 +135,7 @@ export async function getAllEstablishments() {
   return db
     .select()
     .from(establishments)
-    .where(eq(establishments.status, "active"))
+    .where(and(eq(establishments.status, "active"), publiclyListed))
     .orderBy(desc(establishments.createdAt));
 }
 

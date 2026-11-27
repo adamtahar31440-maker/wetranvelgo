@@ -2,6 +2,8 @@ import { Resend } from "resend";
 import { WelcomeEmail } from "@/components/emails/welcome-email";
 import { ActivationEmail } from "@/components/emails/activation-email";
 import { BusinessAddedEmail } from "@/components/emails/business-added-email";
+import { ProfileIncompleteEmail } from "@/components/emails/profile-incomplete-email";
+import type { CompletionItem } from "@/lib/profile-completion";
 
 const FROM = "WeTravelGo <contact@wetravelgo.com>";
 
@@ -79,5 +81,36 @@ export async function sendActivationEmail(
     });
   } catch (err) {
     console.error("Failed to send activation email to", to, err);
+  }
+}
+
+// Unlike the others this one returns whether it went out, so the reminder
+// cron only counts a reminder as sent when Resend actually accepted it.
+export async function sendProfileIncompleteEmail(
+  to: string,
+  data: {
+    contactName: string;
+    companyName: string;
+    percent: number;
+    items: CompletionItem[];
+    unsubscribeUrl: string;
+    isLastReminder: boolean;
+  }
+) {
+  try {
+    const { error } = await getClient().emails.send({
+      from: FROM,
+      to,
+      subject: data.isLastReminder
+        ? `Dernier rappel : complétez la fiche de ${data.companyName}`
+        : `Votre fiche ${data.companyName} est complète à ${data.percent} % 📸`,
+      headers: { "List-Unsubscribe": `<${data.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+      react: ProfileIncompleteEmail({ ...data, dashboardUrl: "https://wetravelgo.com/fr/pro/dashboard" }),
+    });
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    console.error("Failed to send profile-incomplete email to", to, err);
+    return false;
   }
 }

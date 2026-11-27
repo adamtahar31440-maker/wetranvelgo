@@ -712,6 +712,14 @@ export async function setProfessionalStatus(
   await requireRole("professionals");
   const db = getDb();
   await db.update(professionals).set({ status }).where(eq(professionals.id, id));
+  // First validation only — starts the incomplete-fiche reminder clock (see
+  // /api/cron/profile-reminders); re-validating after a suspension does not reset it.
+  if (status === "validated") {
+    await db
+      .update(professionals)
+      .set({ validatedAt: new Date() })
+      .where(and(eq(professionals.id, id), isNull(professionals.validatedAt)));
+  }
 
   // The establishment fiche submitted alongside the application goes live
   // only once the professional is validated; it's hidden again if refused

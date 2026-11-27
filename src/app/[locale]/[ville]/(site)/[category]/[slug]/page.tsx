@@ -95,7 +95,7 @@ export async function generateMetadata({
       alternates: { canonical: `${SITE_URL}/${locale}/${ville}/${category}/${slug}` },
     };
   }
-  const e = await getEstablishmentBySlug(slug, city.id);
+  const e = await getEstablishmentBySlug(slug, city.id, { publicOnly: true });
   if (!e) return {};
   const name = e.name[locale] ?? e.name.fr;
   const description = (e.description[locale] ?? e.description.fr).slice(0, 155);
@@ -198,7 +198,7 @@ export default async function EstablishmentPage({
 
   if (cat.status !== "active") notFound();
 
-  const e = await getEstablishmentBySlug(slug, city.id);
+  const e = await getEstablishmentBySlug(slug, city.id, { publicOnly: true });
   if (!e) notFound();
 
   const [t, tNav, tDash, similar, badges, reviews, subcategories] = await Promise.all([

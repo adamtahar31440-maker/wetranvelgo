@@ -6,6 +6,7 @@ import {
   toggleEstablishmentFeatured,
 } from "@/lib/admin-actions";
 import { ConfirmSubmitButton } from "@/components/admin/confirm-button";
+import { profileCompletion, profileCompletionStrings } from "@/lib/profile-completion";
 
 const inputClass = "rounded-lg border border-black/10 px-3 py-2 text-sm outline-none focus:border-ocean-dark";
 
@@ -25,6 +26,7 @@ export default async function AdminEstablishmentsPage({
   ]);
   const categoryById = new Map(categories.map((c) => [c.id, c]));
   const cityById = new Map(cities.map((c) => [c.id, c]));
+  const completionStrings = profileCompletionStrings("fr");
 
   const establishments = allEstablishments.filter((e) => {
     if (ville && cityById.get(e.cityId)?.slug !== ville) return false;
@@ -72,18 +74,38 @@ export default async function AdminEstablishmentsPage({
               <th className="px-4 py-3">Nom</th>
               <th className="px-4 py-3">Ville</th>
               <th className="px-4 py-3">Catégorie</th>
+              <th className="px-4 py-3">Complétion</th>
               <th className="px-4 py-3">Statut</th>
               <th className="px-4 py-3">Mis en avant</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {establishments.map((e) => (
+            {establishments.map((e) => {
+              const completion = profileCompletion(e, categoryById.get(e.categoryId)?.type);
+              return (
               <tr key={e.id} className="border-b border-black/5 last:border-0">
                 <td className="px-4 py-3 font-medium text-ocean-dark">{e.name.fr}</td>
                 <td className="px-4 py-3 text-foreground/70">{cityById.get(e.cityId)?.name.fr ?? "—"}</td>
                 <td className="px-4 py-3 text-foreground/70">
                   {categoryById.get(e.categoryId)?.name.fr ?? "—"} / {e.subcategory}
+                </td>
+                <td className="px-4 py-3">
+                  <span
+                    title={completion.missing.map((i) => completionStrings.items[i.key]).join(", ") || completionStrings.complete}
+                    className={
+                      completion.missingEssential
+                        ? "rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700"
+                        : completion.percent === 100
+                          ? "rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700"
+                          : "rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700"
+                    }
+                  >
+                    {completion.percent} %
+                  </span>
+                  {e.professionalId != null && completion.missingEssential && (
+                    <span className="mt-1 block text-xs font-medium text-red-600">Masquée (incomplète)</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   {e.status === "pending" ? (
@@ -138,10 +160,11 @@ export default async function AdminEstablishmentsPage({
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
             {establishments.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-foreground/50">
+                <td colSpan={7} className="px-4 py-6 text-center text-foreground/50">
                   Aucun résultat.
                 </td>
               </tr>

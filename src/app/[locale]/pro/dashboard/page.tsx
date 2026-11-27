@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { safeCurrentUser } from "@/lib/auth";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ProfileCompletionCard } from "@/components/profile-completion-card";
 import {
   getProfessionalByClerkId,
   getEstablishmentsByProfessionalId,
@@ -263,6 +264,10 @@ export default async function ProDashboardPage({
           </Link>
         )}
       </section>
+
+      {myEstablishment && (
+        <ProfileCompletionCard establishment={myEstablishment} categoryType={myEstablishmentCategoryType} locale={locale} />
+      )}
 
       {myEstablishment ? (
         <form action={updateOwnEstablishment} className="space-y-10">

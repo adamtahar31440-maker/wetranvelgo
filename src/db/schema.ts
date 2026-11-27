@@ -132,6 +132,9 @@ export const establishments = pgTable("establishments", {
   labelStatus: varchar("label_status", { length: 16 }).notNull().default("none"), // none | approved | suspended | revoked
   labelScore: integer("label_score"), // latest evaluation score, /100
   labelAwardedAt: timestamp("label_awarded_at"),
+  // "Votre fiche est incomplète" reminders already sent (max 2) — see /api/cron/profile-reminders.
+  completionRemindersSent: integer("completion_reminders_sent").notNull().default(0),
+  lastCompletionReminderAt: timestamp("last_completion_reminder_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   unique().on(table.cityId, table.slug),
@@ -192,6 +195,10 @@ export const professionals = pgTable("professionals", {
   // stays meaningful if the signup flow ever adds steps between account
   // creation and the actual terms acceptance.
   termsAcceptedAt: timestamp("terms_accepted_at"),
+  // First validation by an admin — starts the incomplete-fiche reminder clock.
+  validatedAt: timestamp("validated_at"),
+  // Set from the unsubscribe link at the bottom of the reminder emails.
+  completionRemindersOptOut: boolean("completion_reminders_opt_out").notNull().default(false),
 });
 
 export const subscriptionPlans = pgTable("subscription_plans", {
