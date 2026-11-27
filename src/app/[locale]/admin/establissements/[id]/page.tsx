@@ -14,6 +14,7 @@ import { setLabelStatus, setMenuTranslationEnabled, setProfessionalStatus } from
 import { EstablishmentForm } from "@/components/admin/establishment-form";
 import { LabelEvaluationForm } from "@/components/admin/label-evaluation-form";
 import { LabelBadgeHistory } from "@/components/label-badge-history";
+import { ProfileCompletionCard } from "@/components/profile-completion-card";
 import { qrFeatureLabel } from "@/lib/qr-feature-label";
 import { cn } from "@/lib/utils";
 
@@ -161,6 +162,17 @@ export default async function EditEstablishmentPage({
               )}
             </div>
           </section>
+        )}
+
+        {professional && (
+          <div className="mb-8">
+            <ProfileCompletionCard
+              establishment={establishment}
+              categoryType={establishmentCategory?.type}
+              locale="fr"
+              admin
+            />
+          </div>
         )}
 
         <EstablishmentForm

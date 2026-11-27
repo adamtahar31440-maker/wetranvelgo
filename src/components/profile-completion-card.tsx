@@ -8,13 +8,27 @@ export function ProfileCompletionCard({
   establishment,
   categoryType,
   locale,
+  admin = false,
 }: {
   establishment: Parameters<typeof isPubliclyListed>[0];
   categoryType: string | null | undefined;
   locale: string;
+  // Super-admin view: same checklist, worded for the team instead of the pro.
+  admin?: boolean;
 }) {
   const { items, percent } = profileCompletion(establishment, categoryType);
-  const s = profileCompletionStrings(locale);
+  const base = profileCompletionStrings(locale);
+  const s = admin
+    ? {
+        ...base,
+        title: "Complétion de la fiche",
+        intro: "Ce qu'il manque encore au pro pour atteindre 100 % :",
+        complete: "Fiche complète, rien à relancer.",
+        hiddenTitle: "Fiche cachée sur le site public",
+        hiddenBody:
+          "Il manque des éléments indispensables (en rouge ci-dessous). Elle apparaîtra automatiquement dès qu'ils seront remplis. Le menu QR fonctionne quand même.",
+      }
+    : base;
   const bar = percent >= 80 ? "bg-green-600" : percent >= 50 ? "bg-terracotta" : "bg-red-600";
 
   const hidden = !isPubliclyListed(establishment);
