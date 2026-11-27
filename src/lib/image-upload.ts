@@ -33,6 +33,10 @@ export async function compressImage(file: File): Promise<File> {
     bitmap.close();
 
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+    // Release the canvas backing store right away (mobile browsers hold on to
+    // it until GC otherwise) so the next photo in a multi-select has room.
+    canvas.width = 0;
+    canvas.height = 0;
     if (!blob || blob.size >= file.size) return file;
 
     const newName = file.name.replace(/\.\w+$/, "") + ".jpg";

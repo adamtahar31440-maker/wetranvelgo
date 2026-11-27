@@ -50,8 +50,12 @@ export function ImageUploader({
     }));
     setItems((prev) => [...prev, ...pending]);
 
-    await Promise.all(
-      files.map(async (file, i) => {
+    // One file at a time, never in parallel: each phone photo is decoded into a
+    // full-size canvas to be downscaled, and doing 3+ at once can run a mobile
+    // browser out of memory — the tab silently reloads and "nothing happens"
+    // when picking several photos from the gallery.
+    for (const [i, file] of files.entries()) {
+      await (async () => {
         const item = pending[i];
 
         // iPhones save photos as HEIC by default, which browsers can't even display in
@@ -77,8 +81,8 @@ export function ImageUploader({
             prev.map((it) => (it.id === item.id ? { ...it, uploading: false, error: "Échec de l'envoi" } : it))
           );
         }
-      })
-    );
+      })();
+    }
   }
 
   function removeItem(id: string) {
