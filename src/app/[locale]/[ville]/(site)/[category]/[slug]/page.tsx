@@ -10,7 +10,6 @@ import {
   Wifi,
   Car,
   Accessibility,
-  Star,
   ChevronRight,
   Link2,
   ExternalLink,
@@ -32,7 +31,7 @@ import {
   getCityBySlug,
   getCategories,
 } from "@/lib/data";
-import { getLabelBadges, getApprovedReviewsForEstablishment } from "@/lib/admin-data";
+import { getLabelBadges } from "@/lib/admin-data";
 import { EstablishmentCard } from "@/components/establishment-card";
 import { Section } from "@/components/section";
 import { MapSection } from "@/components/map-section";
@@ -201,18 +200,16 @@ export default async function EstablishmentPage({
   const e = await getEstablishmentBySlug(slug, city.id, { publicOnly: true });
   if (!e) notFound();
 
-  const [t, tNav, tDash, similar, badges, reviews, subcategories] = await Promise.all([
+  const [t, tNav, tDash, similar, badges, subcategories] = await Promise.all([
     getTranslations("establishment"),
     getTranslations("nav"),
     getTranslations("dashboard"),
     getSimilarEstablishments(e.categoryId, city.id, e.slug),
     getLabelBadges(e.id),
-    getApprovedReviewsForEstablishment(e.id),
     getSubcategories(cat.id),
   ]);
   const subcategoryMap = buildSubcategoryMap(subcategories);
   const activeBadges = badges.filter((b) => b.status === "active");
-  const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null;
 
   const name = e.name[locale] ?? e.name.fr;
   const description = e.description[locale] ?? e.description.fr;
@@ -309,13 +306,6 @@ export default async function EstablishmentPage({
             </div>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {avgRating !== null && (
-              <a href="#reviews" className="flex items-center gap-1 text-sm font-semibold text-ocean-dark hover:underline">
-                <Star size={16} className="fill-terracotta text-terracotta" />
-                {avgRating.toFixed(1)}
-                <span className="font-normal text-foreground/50">({reviews.length})</span>
-              </a>
-            )}
             {e.address && (
               <p className="flex items-center gap-1.5 text-foreground/60">
                 <MapPin size={16} /> {e.address}
@@ -429,18 +419,11 @@ export default async function EstablishmentPage({
             </div>
           )}
 
-          <div id="reviews" className="mt-10 scroll-mt-24">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-ocean-dark">
-              {t("reviewsTitle")}
-              {avgRating !== null && (
-                <span className="flex items-center gap-1 text-sm font-normal text-foreground/60">
-                  <Star size={14} className="fill-terracotta text-terracotta" />
-                  {avgRating.toFixed(1)} · {t("basedOnReviews", { count: reviews.length })}
-                </span>
-              )}
-            </h2>
-
-            {(e.instagram || e.facebook || e.googleReviewsUrl || e.tripadvisorUrl) && (
+          {/* WeTravelGo reviews aren't open yet — only link out to the fiche's
+              socials and its Google / Tripadvisor reviews, when it has any. */}
+          {(e.instagram || e.facebook || e.googleReviewsUrl || e.tripadvisorUrl) && (
+            <div className="mt-10">
+              <h2 className="text-lg font-semibold text-ocean-dark">{t("findUsOnline")}</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {e.instagram && (
                   <a
@@ -483,38 +466,8 @@ export default async function EstablishmentPage({
                   </a>
                 )}
               </div>
-            )}
-
-            {reviews.length === 0 ? (
-              <p className="mt-3 text-sm text-foreground/60">{t("noReviews")}</p>
-            ) : (
-              <div className="mt-4 space-y-4">
-                {reviews.map((r) => (
-                  <div key={r.id} className="rounded-2xl border border-black/5 p-4">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold text-ocean-dark">{r.authorName}</p>
-                      <div className="flex items-center gap-0.5">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            size={14}
-                            className={i < r.rating ? "fill-terracotta text-terracotta" : "text-black/15"}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    {r.comment && <p className="mt-2 text-sm leading-relaxed text-foreground/80">{r.comment}</p>}
-                    {r.ownerReply && (
-                      <div className="mt-3 rounded-xl bg-sand/40 p-3">
-                        <p className="text-xs font-semibold text-ocean-dark">{name}</p>
-                        <p className="mt-1 text-sm text-foreground/70">{r.ownerReply}</p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {e.lat && e.lng && (
             <div className="mt-10">
