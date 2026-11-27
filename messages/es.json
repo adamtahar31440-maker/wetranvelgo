@@ -331,7 +331,8 @@
     "codeThunderstorm": "Tormenta",
     "codeUnknown": "Clima",
     "wind": "Viento",
-    "seaTemperature": "Océano"
+    "seaTemperature": "Océano",
+    "airport": "Aeropuerto de Esauira"
   },
   "menuPage": {
     "allCategories": "Todos",
@@ -392,5 +393,41 @@
     "aiImprovePending": "Mejorando...",
     "aiEmptyError": "Escriba primero unas palabras sobre su evento.",
     "descriptionPlaceholder": "Describa su evento en pocas palabras (ej.: noche gnawa en directo, cena incluida, plazas limitadas) y haga clic en «Mejorar con IA»."
+  },
+  "landing": {
+    "metaDescription": "Descubra, prepare y viva cada ciudad con WeTravelGo: alojamientos, restaurantes, actividades y buenos planes.",
+    "homeMetaDescription": "Descubra, prepare y viva cada ciudad con WeTravelGo.",
+    "categoryMetaDescription": "{label} en {city}",
+    "chooseDestination": "Elija su destino",
+    "tagline": "Una plataforma, varias ciudades marroquíes para descubrir, preparar y vivir.",
+    "noCities": "Todavía no hay ninguna ciudad disponible.",
+    "country": "Marruecos",
+    "errorTitle": "Se ha producido un error",
+    "errorBody": "Algo ha fallado por nuestra parte. Inténtelo de nuevo — si el problema persiste, contáctenos.",
+    "errorRetry": "Reintentar"
+  },
+  "proLanding": {
+    "metaTitle": "Espacio Profesional",
+    "metaDescription": "Únase a WeTravelGo como profesional: restaurantes, hoteles, riads, actividades, agencias inmobiliarias. Registro gratuito.",
+    "spaceName": "Espacio Pro",
+    "title": "Únase a WeTravelGo",
+    "intro": "Restaurantes, hoteles, riads, actividades, tiendas, agencias inmobiliarias: dé visibilidad a su negocio ante los viajeros y habitantes de Esauira.",
+    "createAccount": "Crear mi cuenta pro",
+    "launchOffer": "Oferta de lanzamiento",
+    "free": "Gratis",
+    "freeBody": "Añada su establecimiento y gestione su ficha (fotos, horarios, productos, datos de contacto) sin ningún coste.",
+    "createListing": "Crear mi ficha gratuita",
+    "validationNote": "Tras el registro, nuestro equipo valida su solicitud en 24-48 h antes de la activación."
+  },
+  "approved": {
+    "metaDescription": "Certificado oficial del sello WeTravelGo Approved para {name}.",
+    "active": "Sello activo — {year}",
+    "inactive": "Sello no activo",
+    "score": "Puntuación obtenida",
+    "awardedOn": "Fecha de concesión",
+    "history": "Historial del sello",
+    "downloadCertificate": "Descargar el certificado",
+    "downloadBadge": "Descargar la insignia",
+    "footnote": "Sello independiente, no se puede comprar, concedido según la carta oficial de WeTravelGo Approved."
   }
 }

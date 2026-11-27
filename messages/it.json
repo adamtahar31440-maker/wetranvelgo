@@ -331,7 +331,8 @@
     "codeThunderstorm": "Temporale",
     "codeUnknown": "Meteo",
     "wind": "Vento",
-    "seaTemperature": "Oceano"
+    "seaTemperature": "Oceano",
+    "airport": "Aeroporto di Essaouira"
   },
   "menuPage": {
     "allCategories": "Tutti",
@@ -392,5 +393,41 @@
     "aiImprovePending": "Miglioramento in corso...",
     "aiEmptyError": "Scrivi prima qualche parola sul tuo evento.",
     "descriptionPlaceholder": "Descrivi il tuo evento in poche parole (es.: serata gnawa dal vivo, cena inclusa, posti limitati), poi clicca su «Migliora con l'IA»."
+  },
+  "landing": {
+    "metaDescription": "Scopri, prepara e vivi ogni città con WeTravelGo: alloggi, ristoranti, attività e consigli utili.",
+    "homeMetaDescription": "Scopri, prepara e vivi ogni città con WeTravelGo.",
+    "categoryMetaDescription": "{label} a {city}",
+    "chooseDestination": "Scegli la tua destinazione",
+    "tagline": "Una piattaforma, diverse città marocchine da scoprire, preparare e vivere.",
+    "noCities": "Nessuna città è ancora disponibile.",
+    "country": "Marocco",
+    "errorTitle": "Si è verificato un errore",
+    "errorBody": "Qualcosa è andato storto da parte nostra. Riprova — se il problema persiste, contattaci.",
+    "errorRetry": "Riprova"
+  },
+  "proLanding": {
+    "metaTitle": "Area Professionisti",
+    "metaDescription": "Unisciti a WeTravelGo come professionista: ristoranti, hotel, riad, attività, agenzie immobiliari. Iscrizione gratuita.",
+    "spaceName": "Area Pro",
+    "title": "Unisciti a WeTravelGo",
+    "intro": "Ristoranti, hotel, riad, attività, negozi, agenzie immobiliari — metti in evidenza la tua attività presso i viaggiatori e gli abitanti di Essaouira.",
+    "createAccount": "Crea il mio account pro",
+    "launchOffer": "Offerta di lancio",
+    "free": "Gratis",
+    "freeBody": "Aggiungi la tua attività e gestisci la tua scheda (foto, orari, prodotti, contatti) senza alcun costo.",
+    "createListing": "Crea la mia scheda gratuita",
+    "validationNote": "Dopo l'iscrizione, il nostro team convalida la tua richiesta entro 24-48 ore prima dell'attivazione."
+  },
+  "approved": {
+    "metaDescription": "Certificato ufficiale del marchio WeTravelGo Approved per {name}.",
+    "active": "Marchio attivo — {year}",
+    "inactive": "Marchio non attivo",
+    "score": "Punteggio ottenuto",
+    "awardedOn": "Data di assegnazione",
+    "history": "Storico del marchio",
+    "downloadCertificate": "Scarica il certificato",
+    "downloadBadge": "Scarica il badge",
+    "footnote": "Marchio indipendente, non acquistabile, assegnato secondo la carta ufficiale WeTravelGo Approved."
   }
 }

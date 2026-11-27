@@ -331,7 +331,8 @@
     "codeThunderstorm": "Thunderstorm",
     "codeUnknown": "Weather",
     "wind": "Wind",
-    "seaTemperature": "Ocean"
+    "seaTemperature": "Ocean",
+    "airport": "Essaouira Airport"
   },
   "menuPage": {
     "allCategories": "All",
@@ -392,5 +393,41 @@
     "aiImprovePending": "Improving...",
     "aiEmptyError": "First write a few words about your event.",
     "descriptionPlaceholder": "Describe your event in a few words (e.g. live Gnawa night, dinner included, limited seats), then click “Improve with AI”."
+  },
+  "landing": {
+    "metaDescription": "Discover, plan and experience every city with WeTravelGo: places to stay, restaurants, activities and local tips.",
+    "homeMetaDescription": "Discover, plan and experience every city with WeTravelGo.",
+    "categoryMetaDescription": "{label} in {city}",
+    "chooseDestination": "Choose your destination",
+    "tagline": "One platform, several Moroccan cities to discover, plan and experience.",
+    "noCities": "No city is available yet.",
+    "country": "Morocco",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Something went wrong on our side. Please try again — if the problem persists, contact us.",
+    "errorRetry": "Try again"
+  },
+  "proLanding": {
+    "metaTitle": "Professional Area",
+    "metaDescription": "Join WeTravelGo as a professional: restaurants, hotels, riads, activities, real estate agencies. Free sign-up.",
+    "spaceName": "Pro Area",
+    "title": "Join WeTravelGo",
+    "intro": "Restaurants, hotels, riads, activities, shops, real estate agencies — showcase your business to travelers and residents of Essaouira.",
+    "createAccount": "Create my pro account",
+    "launchOffer": "Launch offer",
+    "free": "Free",
+    "freeBody": "Add your business and manage your listing (photos, opening hours, products, contact details) at no cost.",
+    "createListing": "Create my free listing",
+    "validationNote": "After you sign up, our team reviews your request within 24-48h before activation."
+  },
+  "approved": {
+    "metaDescription": "Official WeTravelGo Approved label certificate for {name}.",
+    "active": "Active label — {year}",
+    "inactive": "Label not active",
+    "score": "Score",
+    "awardedOn": "Date awarded",
+    "history": "Label history",
+    "downloadCertificate": "Download the certificate",
+    "downloadBadge": "Download the badge",
+    "footnote": "Independent label, not for sale, awarded according to the official WeTravelGo Approved charter."
   }
 }

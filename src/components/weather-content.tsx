@@ -28,6 +28,7 @@ export function WeatherContent({
     hideTides: string;
     wind: string;
     seaTemperature: string;
+    airport: string;
   };
   codeLabels: Record<string, string>;
 }) {
@@ -65,7 +66,7 @@ export function WeatherContent({
           onClick={() => setPickerOpen((o) => !o)}
           className="flex items-center gap-1 text-xs font-semibold text-ocean-dark"
         >
-          {location.label}
+          {location.id === "airport" ? strings.airport : location.label}
           <ChevronDown size={12} className={pickerOpen ? "rotate-180 transition" : "transition"} />
         </button>
         {pickerOpen && (
@@ -80,7 +81,7 @@ export function WeatherContent({
                   (l.id === locationId ? "font-semibold text-ocean-dark" : "text-foreground/70 hover:bg-sand/40")
                 }
               >
-                {l.label}
+                {l.id === "airport" ? strings.airport : l.label}
               </button>
             ))}
           </div>

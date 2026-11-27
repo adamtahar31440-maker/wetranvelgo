@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { routing, rtlLocales } from "@/i18n/routing";
@@ -32,8 +32,7 @@ export async function generateMetadata({
       default: "WeTravelGo",
       template: "%s | WeTravelGo",
     },
-    description:
-      "Découvrez, préparez et vivez chaque ville avec WeTravelGo : hébergements, restaurants, activités et bons plans.",
+    description: (await getTranslations({ locale, namespace: "landing" }))("metaDescription"),
     alternates: {
       languages: Object.fromEntries(
         routing.locales.map((l) => [l, `${SITE_URL}/${l}`])

@@ -331,7 +331,8 @@
     "codeThunderstorm": "סופת רעמים",
     "codeUnknown": "מזג אוויר",
     "wind": "רוח",
-    "seaTemperature": "אוקיינוס"
+    "seaTemperature": "אוקיינוס",
+    "airport": "נמל התעופה אסווירה"
   },
   "menuPage": {
     "allCategories": "הכל",
@@ -392,5 +393,41 @@
     "aiImprovePending": "משפר...",
     "aiEmptyError": "כתבו קודם כמה מילים על האירוע.",
     "descriptionPlaceholder": "תארו את האירוע בכמה מילים (למשל: ערב גנאווה חי, ארוחת ערב כלולה, מקומות מוגבלים), ואז לחצו על „שיפור עם AI”."
+  },
+  "landing": {
+    "metaDescription": "גלו, תכננו וחוו כל עיר עם WeTravelGo: לינה, מסעדות, פעילויות והמלצות.",
+    "homeMetaDescription": "גלו, תכננו וחוו כל עיר עם WeTravelGo.",
+    "categoryMetaDescription": "{label} ב{city}",
+    "chooseDestination": "בחרו את היעד שלכם",
+    "tagline": "פלטפורמה אחת, כמה ערים במרוקו לגלות, לתכנן ולחוות.",
+    "noCities": "עדיין אין עיר זמינה.",
+    "country": "מרוקו",
+    "errorTitle": "אירעה שגיאה",
+    "errorBody": "משהו השתבש אצלנו. נסו שוב — אם הבעיה נמשכת, צרו איתנו קשר.",
+    "errorRetry": "נסו שוב"
+  },
+  "proLanding": {
+    "metaTitle": "אזור לבעלי עסקים",
+    "metaDescription": "הצטרפו ל-WeTravelGo כבעלי עסק: מסעדות, מלונות, ריאדים, פעילויות, סוכנויות נדל\"ן. הרשמה חינם.",
+    "spaceName": "אזור עסקים",
+    "title": "הצטרפו ל-WeTravelGo",
+    "intro": "מסעדות, מלונות, ריאדים, פעילויות, חנויות, סוכנויות נדל\"ן — הציגו את העסק שלכם למטיילים ולתושבי אסווירה.",
+    "createAccount": "יצירת חשבון עסקי",
+    "launchOffer": "מבצע השקה",
+    "free": "חינם",
+    "freeBody": "הוסיפו את העסק שלכם ונהלו את הדף שלו (תמונות, שעות פתיחה, מוצרים, פרטי קשר) ללא עלות.",
+    "createListing": "יצירת דף חינמי",
+    "validationNote": "לאחר ההרשמה, הצוות שלנו בודק את הבקשה תוך 24-48 שעות לפני ההפעלה."
+  },
+  "approved": {
+    "metaDescription": "התעודה הרשמית של תו WeTravelGo Approved עבור {name}.",
+    "active": "תו פעיל — {year}",
+    "inactive": "תו לא פעיל",
+    "score": "הציון שהתקבל",
+    "awardedOn": "תאריך הענקה",
+    "history": "היסטוריית התו",
+    "downloadCertificate": "הורדת התעודה",
+    "downloadBadge": "הורדת התג",
+    "footnote": "תו עצמאי, שלא ניתן לקנות, המוענק לפי האמנה הרשמית של WeTravelGo Approved."
   }
 }

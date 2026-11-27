@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MapPin } from "lucide-react";
 import { getActiveCities } from "@/lib/data";
 import { routing } from "@/i18n/routing";
@@ -18,16 +18,14 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "landing" });
   return {
     title: "WeTravelGo",
-    description: "Découvrez, préparez et vivez chaque ville avec WeTravelGo.",
+    description: t("homeMetaDescription"),
     alternates: { canonical: `${SITE_URL}/${locale}` },
   };
 }
 
-// Not localized yet — this is the very first version of the multi-city landing
-// page, French-only like the rest of the still-testing-phase site. Give it real
-// next-intl strings once the copy is settled.
 export default async function CityPickerPage({
   params,
 }: {
@@ -37,6 +35,7 @@ export default async function CityPickerPage({
   setRequestLocale(locale);
 
   const cities = await getActiveCities();
+  const t = await getTranslations("landing");
 
   return (
     <div className="flex min-h-full flex-col bg-ocean-dark text-white">
@@ -47,15 +46,15 @@ export default async function CityPickerPage({
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-10 px-4 py-10 sm:px-6">
         <div>
           <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">
-            Choisissez votre destination
+            {t("chooseDestination")}
           </h1>
           <p className="mt-3 max-w-xl text-white/70">
-            Une plateforme, plusieurs villes marocaines à découvrir, préparer et vivre.
+            {t("tagline")}
           </p>
         </div>
 
         {cities.length === 0 ? (
-          <p className="text-white/70">Aucune ville n&apos;est encore disponible.</p>
+          <p className="text-white/70">{t("noCities")}</p>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {cities.map((city) => (

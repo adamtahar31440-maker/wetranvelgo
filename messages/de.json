@@ -331,7 +331,8 @@
     "codeThunderstorm": "Gewitter",
     "codeUnknown": "Wetter",
     "wind": "Wind",
-    "seaTemperature": "Ozean"
+    "seaTemperature": "Ozean",
+    "airport": "Flughafen Essaouira"
   },
   "menuPage": {
     "allCategories": "Alle",
@@ -392,5 +393,41 @@
     "aiImprovePending": "Wird verbessert...",
     "aiEmptyError": "Schreiben Sie zuerst ein paar Worte zu Ihrer Veranstaltung.",
     "descriptionPlaceholder": "Beschreiben Sie Ihre Veranstaltung in wenigen Worten (z. B. Gnawa-Abend live, Abendessen inklusive, begrenzte Plätze) und klicken Sie dann auf „Mit KI verbessern“."
+  },
+  "landing": {
+    "metaDescription": "Entdecken, planen und erleben Sie jede Stadt mit WeTravelGo: Unterkünfte, Restaurants, Aktivitäten und Geheimtipps.",
+    "homeMetaDescription": "Entdecken, planen und erleben Sie jede Stadt mit WeTravelGo.",
+    "categoryMetaDescription": "{label} in {city}",
+    "chooseDestination": "Wählen Sie Ihr Reiseziel",
+    "tagline": "Eine Plattform, mehrere marokkanische Städte zum Entdecken, Planen und Erleben.",
+    "noCities": "Noch ist keine Stadt verfügbar.",
+    "country": "Marokko",
+    "errorTitle": "Ein Fehler ist aufgetreten",
+    "errorBody": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es erneut — wenn das Problem weiterhin besteht, kontaktieren Sie uns.",
+    "errorRetry": "Erneut versuchen"
+  },
+  "proLanding": {
+    "metaTitle": "Bereich für Unternehmen",
+    "metaDescription": "Werden Sie Partner von WeTravelGo: Restaurants, Hotels, Riads, Aktivitäten, Immobilienmakler. Kostenlose Anmeldung.",
+    "spaceName": "Pro-Bereich",
+    "title": "Werden Sie Teil von WeTravelGo",
+    "intro": "Restaurants, Hotels, Riads, Aktivitäten, Geschäfte, Immobilienmakler — präsentieren Sie Ihren Betrieb Reisenden und Einwohnern von Essaouira.",
+    "createAccount": "Mein Pro-Konto erstellen",
+    "launchOffer": "Einführungsangebot",
+    "free": "Kostenlos",
+    "freeBody": "Fügen Sie Ihren Betrieb hinzu und verwalten Sie Ihren Eintrag (Fotos, Öffnungszeiten, Produkte, Kontaktdaten) ganz ohne Kosten.",
+    "createListing": "Meinen kostenlosen Eintrag erstellen",
+    "validationNote": "Nach der Anmeldung prüft unser Team Ihre Anfrage innerhalb von 24-48 Std. vor der Freischaltung."
+  },
+  "approved": {
+    "metaDescription": "Offizielles Zertifikat des Labels WeTravelGo Approved für {name}.",
+    "active": "Label aktiv — {year}",
+    "inactive": "Label nicht aktiv",
+    "score": "Erreichte Punktzahl",
+    "awardedOn": "Verleihungsdatum",
+    "history": "Label-Verlauf",
+    "downloadCertificate": "Zertifikat herunterladen",
+    "downloadBadge": "Abzeichen herunterladen",
+    "footnote": "Unabhängiges, nicht käufliches Label, verliehen gemäß der offiziellen Charta von WeTravelGo Approved."
   }
 }

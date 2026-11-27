@@ -331,7 +331,8 @@
     "codeThunderstorm": "Orage",
     "codeUnknown": "Météo",
     "wind": "Vent",
-    "seaTemperature": "Océan"
+    "seaTemperature": "Océan",
+    "airport": "Aéroport d'Essaouira"
   },
   "menuPage": {
     "allCategories": "Tout",
@@ -392,5 +393,41 @@
     "aiImprovePending": "Amélioration en cours...",
     "aiEmptyError": "Écrivez d'abord quelques mots sur votre événement.",
     "descriptionPlaceholder": "Décrivez votre événement en quelques mots (ex : soirée gnaoua en live, dîner inclus, places limitées), puis cliquez sur « Améliorer avec l'IA »."
+  },
+  "landing": {
+    "metaDescription": "Découvrez, préparez et vivez chaque ville avec WeTravelGo : hébergements, restaurants, activités et bons plans.",
+    "homeMetaDescription": "Découvrez, préparez et vivez chaque ville avec WeTravelGo.",
+    "categoryMetaDescription": "{label} à {city}",
+    "chooseDestination": "Choisissez votre destination",
+    "tagline": "Une plateforme, plusieurs villes marocaines à découvrir, préparer et vivre.",
+    "noCities": "Aucune ville n'est encore disponible.",
+    "country": "Maroc",
+    "errorTitle": "Une erreur est survenue",
+    "errorBody": "Quelque chose s'est mal passé de notre côté. Réessayez — si le problème persiste, contactez-nous.",
+    "errorRetry": "Réessayer"
+  },
+  "proLanding": {
+    "metaTitle": "Espace Professionnel",
+    "metaDescription": "Rejoignez WeTravelGo en tant que professionnel : restaurants, hôtels, riads, activités, agences immobilières. Inscription gratuite.",
+    "spaceName": "Espace Pro",
+    "title": "Rejoignez WeTravelGo",
+    "intro": "Restaurants, hôtels, riads, activités, boutiques, agences immobilières — mettez votre établissement en avant auprès des voyageurs et habitants d'Essaouira.",
+    "createAccount": "Créer mon compte pro",
+    "launchOffer": "Offre de lancement",
+    "free": "Gratuit",
+    "freeBody": "Ajoutez votre établissement et gérez votre fiche (photos, horaires, produits, coordonnées) sans aucun frais.",
+    "createListing": "Créer ma fiche gratuite",
+    "validationNote": "Après inscription, votre demande est validée par notre équipe sous 24-48h avant activation."
+  },
+  "approved": {
+    "metaDescription": "Certificat officiel du label WeTravelGo Approved pour {name}.",
+    "active": "Label actif — {year}",
+    "inactive": "Label non actif",
+    "score": "Score obtenu",
+    "awardedOn": "Date d'attribution",
+    "history": "Historique du label",
+    "downloadCertificate": "Télécharger le certificat",
+    "downloadBadge": "Télécharger le badge",
+    "footnote": "Label indépendant, non achetable, attribué selon la charte officielle WeTravelGo Approved."
   }
 }

@@ -331,7 +331,8 @@
     "codeThunderstorm": "雷暴",
     "codeUnknown": "天气",
     "wind": "风速",
-    "seaTemperature": "海洋"
+    "seaTemperature": "海洋",
+    "airport": "索维拉机场"
   },
   "menuPage": {
     "allCategories": "全部",
@@ -392,5 +393,41 @@
     "aiImprovePending": "正在优化...",
     "aiEmptyError": "请先写几句关于活动的话。",
     "descriptionPlaceholder": "用几句话描述您的活动（例如：格纳瓦现场之夜、含晚餐、名额有限），然后点击“用 AI 优化”。"
+  },
+  "landing": {
+    "metaDescription": "使用 WeTravelGo 探索、规划并畅游每一座城市：住宿、餐厅、活动和实用推荐。",
+    "homeMetaDescription": "使用 WeTravelGo 探索、规划并畅游每一座城市。",
+    "categoryMetaDescription": "{city}的{label}",
+    "chooseDestination": "选择您的目的地",
+    "tagline": "一个平台，多座摩洛哥城市，等您探索、规划和体验。",
+    "noCities": "暂无可用城市。",
+    "country": "摩洛哥",
+    "errorTitle": "出现错误",
+    "errorBody": "我们这边出了点问题。请重试——如果问题仍然存在，请联系我们。",
+    "errorRetry": "重试"
+  },
+  "proLanding": {
+    "metaTitle": "商家专区",
+    "metaDescription": "以商家身份加入 WeTravelGo：餐厅、酒店、庭院旅馆、活动、房地产中介。免费注册。",
+    "spaceName": "商家专区",
+    "title": "加入 WeTravelGo",
+    "intro": "餐厅、酒店、庭院旅馆、活动、商店、房地产中介——向索维拉的游客和居民展示您的商家。",
+    "createAccount": "创建我的商家账户",
+    "launchOffer": "上线优惠",
+    "free": "免费",
+    "freeBody": "添加您的商家并管理您的信息页（照片、营业时间、产品、联系方式），完全免费。",
+    "createListing": "创建我的免费信息页",
+    "validationNote": "注册后，我们的团队会在 24-48 小时内审核您的申请，然后再激活。"
+  },
+  "approved": {
+    "metaDescription": "{name} 的 WeTravelGo Approved 认证官方证书。",
+    "active": "认证有效 — {year}",
+    "inactive": "认证无效",
+    "score": "所得分数",
+    "awardedOn": "授予日期",
+    "history": "认证历史",
+    "downloadCertificate": "下载证书",
+    "downloadBadge": "下载徽章",
+    "footnote": "独立认证，不可购买，依据 WeTravelGo Approved 官方章程授予。"
   }
 }

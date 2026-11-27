@@ -42,6 +42,7 @@ export async function WeatherWidget({ locale }: { locale: string }) {
         codeLabels={codeLabels}
         strings={{
           unavailable: t("unavailable"),
+          airport: t("airport"),
           waves: t("waves"),
           tide: t("tide"),
           highTide: t("highTide"),

@@ -331,7 +331,8 @@
     "codeThunderstorm": "عاصفة رعدية",
     "codeUnknown": "الطقس",
     "wind": "الرياح",
-    "seaTemperature": "المحيط"
+    "seaTemperature": "المحيط",
+    "airport": "مطار الصويرة"
   },
   "menuPage": {
     "allCategories": "الكل",
@@ -392,5 +393,41 @@
     "aiImprovePending": "جارٍ التحسين...",
     "aiEmptyError": "اكتب أولًا بضع كلمات عن فعاليتك.",
     "descriptionPlaceholder": "صِف فعاليتك ببضع كلمات (مثال: سهرة كناوة مباشرة، العشاء مشمول، أماكن محدودة)، ثم اضغط على «تحسين بالذكاء الاصطناعي»."
+  },
+  "landing": {
+    "metaDescription": "اكتشف كل مدينة وخطط لرحلتك وعشها مع WeTravelGo: أماكن الإقامة والمطاعم والأنشطة والعروض المميزة.",
+    "homeMetaDescription": "اكتشف كل مدينة وخطط لرحلتك وعشها مع WeTravelGo.",
+    "categoryMetaDescription": "{label} في {city}",
+    "chooseDestination": "اختر وجهتك",
+    "tagline": "منصة واحدة، وعدة مدن مغربية لاكتشافها والتخطيط لزيارتها وعيشها.",
+    "noCities": "لا توجد أي مدينة متاحة بعد.",
+    "country": "المغرب",
+    "errorTitle": "حدث خطأ",
+    "errorBody": "حدث خطأ من جهتنا. حاول مرة أخرى — إذا استمرت المشكلة، تواصل معنا.",
+    "errorRetry": "إعادة المحاولة"
+  },
+  "proLanding": {
+    "metaTitle": "فضاء المهنيين",
+    "metaDescription": "انضم إلى WeTravelGo كمهني: مطاعم، فنادق، رياضات، أنشطة، وكالات عقارية. التسجيل مجاني.",
+    "spaceName": "فضاء المهنيين",
+    "title": "انضم إلى WeTravelGo",
+    "intro": "مطاعم، فنادق، رياضات، أنشطة، متاجر، وكالات عقارية — اعرض مؤسستك أمام المسافرين وسكان الصويرة.",
+    "createAccount": "إنشاء حسابي المهني",
+    "launchOffer": "عرض الإطلاق",
+    "free": "مجاني",
+    "freeBody": "أضف مؤسستك وأدر بطاقتها (الصور، أوقات العمل، المنتجات، معلومات الاتصال) دون أي رسوم.",
+    "createListing": "إنشاء بطاقتي المجانية",
+    "validationNote": "بعد التسجيل، يراجع فريقنا طلبك خلال 24 إلى 48 ساعة قبل التفعيل."
+  },
+  "approved": {
+    "metaDescription": "الشهادة الرسمية لعلامة WeTravelGo Approved لـ {name}.",
+    "active": "علامة فعّالة — {year}",
+    "inactive": "علامة غير فعّالة",
+    "score": "النتيجة المحصل عليها",
+    "awardedOn": "تاريخ المنح",
+    "history": "سجل العلامة",
+    "downloadCertificate": "تحميل الشهادة",
+    "downloadBadge": "تحميل الشارة",
+    "footnote": "علامة مستقلة، لا تُشترى، تُمنح وفق الميثاق الرسمي لـ WeTravelGo Approved."
   }
 }

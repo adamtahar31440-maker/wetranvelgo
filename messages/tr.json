@@ -331,7 +331,8 @@
     "codeThunderstorm": "Gök gürültülü fırtına",
     "codeUnknown": "Hava durumu",
     "wind": "Rüzgar",
-    "seaTemperature": "Okyanus"
+    "seaTemperature": "Okyanus",
+    "airport": "Essaouira Havalimanı"
   },
   "menuPage": {
     "allCategories": "Tümü",
@@ -392,5 +393,41 @@
     "aiImprovePending": "İyileştiriliyor...",
     "aiEmptyError": "Önce etkinliğiniz hakkında birkaç kelime yazın.",
     "descriptionPlaceholder": "Etkinliğinizi birkaç kelimeyle anlatın (ör. canlı Gnawa gecesi, akşam yemeği dahil, sınırlı yer), ardından “Yapay zekâ ile iyileştir”e tıklayın."
+  },
+  "landing": {
+    "metaDescription": "WeTravelGo ile her şehri keşfedin, planlayın ve yaşayın: konaklama, restoranlar, aktiviteler ve fırsatlar.",
+    "homeMetaDescription": "WeTravelGo ile her şehri keşfedin, planlayın ve yaşayın.",
+    "categoryMetaDescription": "{city} — {label}",
+    "chooseDestination": "Varış noktanızı seçin",
+    "tagline": "Tek platform, keşfedilecek, planlanacak ve yaşanacak birçok Fas şehri.",
+    "noCities": "Henüz kullanılabilir bir şehir yok.",
+    "country": "Fas",
+    "errorTitle": "Bir hata oluştu",
+    "errorBody": "Bizim tarafımızda bir sorun oluştu. Tekrar deneyin — sorun devam ederse bizimle iletişime geçin.",
+    "errorRetry": "Tekrar dene"
+  },
+  "proLanding": {
+    "metaTitle": "Profesyonel Alanı",
+    "metaDescription": "WeTravelGo'ya profesyonel olarak katılın: restoranlar, oteller, riadlar, aktiviteler, emlak ajansları. Ücretsiz kayıt.",
+    "spaceName": "Pro Alanı",
+    "title": "WeTravelGo'ya katılın",
+    "intro": "Restoranlar, oteller, riadlar, aktiviteler, mağazalar, emlak ajansları — işletmenizi Essaouira'nın gezginlerine ve sakinlerine tanıtın.",
+    "createAccount": "Pro hesabımı oluştur",
+    "launchOffer": "Lansman teklifi",
+    "free": "Ücretsiz",
+    "freeBody": "İşletmenizi ekleyin ve sayfanızı (fotoğraflar, çalışma saatleri, ürünler, iletişim bilgileri) hiçbir ücret ödemeden yönetin.",
+    "createListing": "Ücretsiz sayfamı oluştur",
+    "validationNote": "Kayıttan sonra ekibimiz başvurunuzu etkinleştirmeden önce 24-48 saat içinde inceler."
+  },
+  "approved": {
+    "metaDescription": "{name} için resmi WeTravelGo Approved etiketi sertifikası.",
+    "active": "Etiket aktif — {year}",
+    "inactive": "Etiket aktif değil",
+    "score": "Alınan puan",
+    "awardedOn": "Verilme tarihi",
+    "history": "Etiket geçmişi",
+    "downloadCertificate": "Sertifikayı indir",
+    "downloadBadge": "Rozeti indir",
+    "footnote": "Bağımsız, satın alınamayan, resmi WeTravelGo Approved şartnamesine göre verilen etiket."
   }
 }

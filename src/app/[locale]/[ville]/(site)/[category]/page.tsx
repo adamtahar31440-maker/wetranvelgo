@@ -61,7 +61,10 @@ export async function generateMetadata({
   const label = cat.name[locale] ?? cat.name.fr;
   return {
     title: label,
-    description: `${label} à ${cityLabel}`,
+    description: (await getTranslations({ locale, namespace: "landing" }))("categoryMetaDescription", {
+      label,
+      city: cityLabel,
+    }),
     alternates: { canonical: `${SITE_URL}/${locale}/${ville}/${category}` },
   };
 }

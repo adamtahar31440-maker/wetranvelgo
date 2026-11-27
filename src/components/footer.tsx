@@ -17,6 +17,7 @@ export function Footer({
 }) {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
+  const tLanding = useTranslations("landing");
   const locale = useLocale();
 
   const year = new Date().getFullYear();
@@ -70,7 +71,7 @@ export function Footer({
             <p className="text-sm font-semibold uppercase tracking-wide text-white/50">
               wetravelgo.com
             </p>
-            <p className="mt-3 text-sm text-white/70">{cityLabel ?? ville}, Maroc</p>
+            <p className="mt-3 text-sm text-white/70">{cityLabel ?? ville}, {tLanding("country")}</p>
             <InstallAppButton label={t("installApp")} iosHint={t("installAppIosHint")} className="mt-4" />
           </div>
         </div>
