@@ -18,7 +18,12 @@ export type FlowOffer = {
   kind: "slot" | "stay";
   name: string;
   description: string | null;
-  priceMad: number | null;
+  // Already formatted for the customer ("450 MAD / nuit"), null = no price
+  // shown (always the case for a table).
+  priceLabel: string | null;
+  durationLabel: string | null;
+  // Stays: "pick-up / return" + days instead of "arrival / departure" + nights.
+  rental: boolean;
   maxGuests: number;
   // Monday-first: does this offer have any bookable time on that weekday?
   openWeekdays: boolean[];
@@ -50,18 +55,14 @@ export function BookingFlow({
   offers,
   event,
   window: win,
-  rental,
   locale,
-  src,
   contactHref,
 }: {
   businessName: string;
   offers?: FlowOffer[];
   event?: FlowEvent;
   window: Window;
-  rental: boolean;
   locale: string;
-  src: string | null;
   contactHref: string | null;
 }) {
   const t = useTranslations("bookingPage");
@@ -101,10 +102,9 @@ export function BookingFlow({
           >
             <div className="flex items-start justify-between gap-3">
               <span className="font-semibold text-ocean-dark">{o.name}</span>
-              {o.priceMad != null && (
-                <span className="shrink-0 text-sm font-semibold text-terracotta">{t("priceFrom", { price: o.priceMad })}</span>
-              )}
+              {o.priceLabel && <span className="shrink-0 text-sm font-semibold text-terracotta">{o.priceLabel}</span>}
             </div>
+            {o.durationLabel && <p className="mt-0.5 text-xs text-foreground/50">{o.durationLabel}</p>}
             {o.description && <p className="mt-1 text-sm text-foreground/60">{o.description}</p>}
           </button>
         ))}
@@ -118,7 +118,6 @@ export function BookingFlow({
   return (
     <form action={formAction} className="space-y-6">
       <input type="hidden" name="lang" value={locale} />
-      <input type="hidden" name="src" value={src ?? ""} />
       <input type="hidden" name="startedAt" value={startedAt} />
       {offer && <input type="hidden" name="offerId" value={offer.id} />}
       {event && <input type="hidden" name="eventSlug" value={event.slug} />}
@@ -132,9 +131,10 @@ export function BookingFlow({
           <div className="min-w-0">
             <p className="font-semibold text-ocean-dark">{offer.name}</p>
             {offer.description && <p className="mt-0.5 text-sm text-foreground/60">{offer.description}</p>}
-            {offer.priceMad != null && (
+            {offer.durationLabel && <p className="mt-0.5 text-xs text-foreground/50">{offer.durationLabel}</p>}
+            {offer.priceLabel && (
               <p className="mt-1 text-sm text-terracotta">
-                {t("priceFrom", { price: offer.priceMad })} · <span className="text-foreground/50">{t("indicativePrice")}</span>
+                {offer.priceLabel} · <span className="text-foreground/50">{t("indicativePrice")}</span>
               </p>
             )}
           </div>
@@ -165,7 +165,7 @@ export function BookingFlow({
       <GuestsStepper guests={partySize} setGuests={setGuests} max={maxGuests} contactHref={contactHref} />
 
       {offer?.kind === "slot" && <SlotPicker key={offer.id} offer={offer} win={win} guests={partySize} locale={locale} />}
-      {offer?.kind === "stay" && <StayPicker key={offer.id} offer={offer} win={win} rental={rental} locale={locale} />}
+      {offer?.kind === "stay" && <StayPicker key={offer.id} offer={offer} win={win} rental={offer.rental} locale={locale} />}
 
       <fieldset className="space-y-4 rounded-2xl bg-white p-4 shadow-sm">
         <legend className="sr-only">{t("yourDetails")}</legend>

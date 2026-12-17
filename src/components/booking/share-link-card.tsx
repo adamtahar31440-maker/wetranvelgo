@@ -5,19 +5,8 @@ import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { Check, Copy, Download, ExternalLink, Link2 } from "lucide-react";
 
-const NETWORKS = [
-  { src: "instagram", key: "sourceInstagram" },
-  { src: "facebook", key: "sourceFacebook" },
-  { src: "tiktok", key: "sourceTiktok" },
-  { src: "whatsapp", key: "sourceWhatsapp" },
-] as const;
-
-function withSrc(url: string, src: string) {
-  return `${url}${url.includes("?") ? "&" : "?"}src=${src}`;
-}
-
-// The pro's booking link: copy it (plain or tagged per network so the stats
-// show where bookings come from), open it, or download it as a QR code.
+// The pro's one booking link — the same everywhere (Instagram bio, Facebook,
+// WhatsApp, website...): copy it, open it, or download it as a QR code.
 export function ShareLinkCard({
   url,
   title,
@@ -32,20 +21,20 @@ export function ShareLinkCard({
   qrFileName: string;
 }) {
   const t = useTranslations("booking");
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  async function copy(value: string, key: string) {
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(url);
     } catch {
-      window.prompt("", value);
+      window.prompt("", url);
     }
-    setCopied(key);
-    setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   async function downloadQr() {
-    const dataUrl = await QRCode.toDataURL(withSrc(url, "qr"), { margin: 2, width: 800, errorCorrectionLevel: "M" });
+    const dataUrl = await QRCode.toDataURL(url, { margin: 2, width: 800, errorCorrectionLevel: "M" });
     const a = document.createElement("a");
     a.href = dataUrl;
     a.download = `${qrFileName}.png`;
@@ -69,25 +58,14 @@ export function ShareLinkCard({
         />
         <button
           type="button"
-          onClick={() => copy(url, "main")}
+          onClick={copy}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-ocean-dark px-3 py-2 text-sm font-semibold text-white hover:bg-ocean"
         >
-          {copied === "main" ? <Check size={15} /> : <Copy size={15} />}
-          {copied === "main" ? t("copied") : t("copy")}
+          {copied ? <Check size={15} /> : <Copy size={15} />}
+          {copied ? t("copied") : t("copy")}
         </button>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {NETWORKS.map((n) => (
-          <button
-            key={n.src}
-            type="button"
-            onClick={() => copy(withSrc(url, n.src), n.src)}
-            className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-medium text-foreground/70 hover:bg-sand/50"
-          >
-            {copied === n.src ? <Check size={13} /> : <Copy size={13} />}
-            {copied === n.src ? t("copied") : t("copyFor", { network: t(n.key) })}
-          </button>
-        ))}
         <button
           type="button"
           onClick={downloadQr}

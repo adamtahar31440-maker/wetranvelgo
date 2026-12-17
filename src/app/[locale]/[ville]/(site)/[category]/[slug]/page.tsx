@@ -516,7 +516,7 @@ export default async function EstablishmentPage({
           <div className="mt-5 flex flex-col gap-2">
             {canBook && (
               <a
-                href={`/reserver/${e.slug}?src=site&lang=${locale}`}
+                href={`/reserver/${e.slug}?lang=${locale}`}
                 className="flex items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-3 text-base font-semibold text-white shadow-sm hover:opacity-90"
               >
                 <CalendarCheck size={18} /> {tBookingPage("title")}

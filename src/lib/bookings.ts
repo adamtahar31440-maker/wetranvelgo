@@ -2,6 +2,7 @@ import { getDb } from "@/db";
 import { bookingOffers, bookings, establishments, events } from "@/db/schema";
 import { and, asc, desc, eq, gt, gte, lt, or, sql } from "drizzle-orm";
 import { addDays, BOOKING_TIMEZONE, slotsOn } from "@/lib/booking-utils";
+import { getTemplate } from "@/lib/booking-templates";
 
 export type BookingRow = typeof bookings.$inferSelect;
 export type BookingOfferRow = typeof bookingOffers.$inferSelect;
@@ -69,14 +70,21 @@ export async function getEventReservedGuests(eventId: number) {
 }
 
 // Bookable times on one date for a "slot" offer, with the seats left on each
-// (null = no quota). Times already full are kept with remaining 0, so the
-// customer sees them as "Complet" rather than missing.
+// (null = no limit to show). Times already full are kept with remaining 0, so
+// the customer sees them as "Complet" rather than missing.
 export async function getSlotAvailability(offer: BookingOfferRow, establishmentHours: string | null | undefined, date: string) {
   const slots = slotsOn(offer.hours ?? establishmentHours, offer.slotInterval, date);
   if (offer.capacity == null) return slots.map((s) => ({ time: s.time, remaining: null as number | null }));
 
   const rows = await getDb()
-    .select({ time: bookings.time, guests: sql<number>`sum(${bookings.guests})::int` })
+    // Visits/appointments count bookings (one at a time), the rest count people.
+    .select({
+      time: bookings.time,
+      guests:
+        getTemplate(offer.template).capacityUnit === "bookings"
+          ? sql<number>`count(*)::int`
+          : sql<number>`sum(${bookings.guests})::int`,
+    })
     .from(bookings)
     .where(and(eq(bookings.offerId, offer.id), eq(bookings.date, date), holdsSeats))
     .groupBy(bookings.time);
@@ -91,7 +99,11 @@ export async function getSlotAvailability(offer: BookingOfferRow, establishmentH
     if (offer.capacityScope === "slot") taken = usedAt.get(slot.time) ?? 0;
     else if (offer.capacityScope === "day") taken = used(() => true) + offSchedule;
     else taken = used((t) => slots.find((s) => s.time === t)!.service === slot.service);
-    return { time: slot.time, remaining: Math.max(0, offer.capacity! - taken) };
+    const left = Math.max(0, offer.capacity! - taken);
+    // Counted in bookings: either free (any party size up to maxGuests, no
+    // seat counter shown) or full.
+    if (getTemplate(offer.template).capacityUnit === "bookings") return { time: slot.time, remaining: left > 0 ? null : 0 };
+    return { time: slot.time, remaining: left };
   });
 }
 
@@ -135,16 +147,6 @@ export async function getBookingById(id: number) {
 export async function getBookingByToken(token: string) {
   const rows = await getDb().select().from(bookings).where(eq(bookings.token, token));
   return rows[0] ?? null;
-}
-
-// Requests per source over the last 90 days — "how many bookings did
-// Instagram bring me?".
-export async function getBookingSourceStats(professionalId: number) {
-  return getDb()
-    .select({ source: bookings.source, n: sql<number>`count(*)::int` })
-    .from(bookings)
-    .where(and(eq(bookings.professionalId, professionalId), gte(bookings.createdAt, sql`now() - interval '90 days'`)))
-    .groupBy(bookings.source);
 }
 
 // Anti-spam: how many requests this e-mail / phone sent in the last hour.

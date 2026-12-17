@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, Clock, MessageSquare, Phone, Settings } from "lucide-react";
 import { safeCurrentUser } from "@/lib/auth";
 import { getProfessionalByClerkId, getEstablishmentsByProfessionalId } from "@/lib/admin-data";
-import { getBookingSourceStats, getBookingsByProfessional, type BookingRow } from "@/lib/bookings";
+import { getBookingsByProfessional, type BookingRow } from "@/lib/bookings";
 import { respondToBooking } from "@/lib/booking-actions";
 import { sweepStaleBookings } from "@/lib/booking-sweep";
 import { establishmentBookingUrl, formatBookingDate, nightsBetween, nowLocal } from "@/lib/booking-utils";
@@ -56,10 +56,9 @@ export default async function ProBookingsPage({
   // Expire unanswered requests / send reminders before showing the list.
   await sweepStaleBookings({ professionalId: professional.id });
 
-  const [all, myEstablishments, stats] = await Promise.all([
+  const [all, myEstablishments] = await Promise.all([
     getBookingsByProfessional(professional.id),
     getEstablishmentsByProfessionalId(professional.id),
-    getBookingSourceStats(professional.id),
   ]);
   const enabled = myEstablishments.filter((e) => e.bookingEnabled);
   const establishmentName = new Map(myEstablishments.map((e) => [e.id, e.name.fr]));
@@ -97,16 +96,6 @@ export default async function ProBookingsPage({
     cancelled: t("statusCancelled"),
     expired: t("statusExpired"),
   };
-  const sourceLabel: Record<string, string> = {
-    instagram: t("sourceInstagram"),
-    facebook: t("sourceFacebook"),
-    tiktok: t("sourceTiktok"),
-    whatsapp: t("sourceWhatsapp"),
-    qr: t("sourceQr"),
-    site: t("sourceSite"),
-    other: t("sourceOther"),
-  };
-  const statsTotal = stats.reduce((sum, s) => sum + s.n, 0);
   const href = (next: { tab?: string; filter?: string }) =>
     `/${locale}/pro/dashboard/reservations?tab=${next.tab ?? tab}&filter=${next.filter ?? filter}`;
 
@@ -137,25 +126,6 @@ export default async function ProBookingsPage({
           </Link>
         </div>
       ))}
-
-      {statsTotal > 0 && (
-        <section className="rounded-2xl border border-black/5 bg-white p-4">
-          <p className="text-sm font-semibold text-ocean-dark">{t("statsTitle")}</p>
-          <ul className="mt-3 space-y-2">
-            {[...stats]
-              .sort((a, b) => b.n - a.n)
-              .map((s) => (
-                <li key={s.source ?? "other"} className="flex items-center gap-3 text-sm">
-                  <span className="w-32 shrink-0 text-foreground/70">{sourceLabel[s.source ?? "other"] ?? sourceLabel.other}</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/5">
-                    <span className="block h-full rounded-full bg-terracotta" style={{ width: `${(s.n / statsTotal) * 100}%` }} />
-                  </span>
-                  <span className="w-8 text-end font-semibold text-ocean-dark">{s.n}</span>
-                </li>
-              ))}
-          </ul>
-        </section>
-      )}
 
       {(myEstablishments.length > 1 || all.some((b) => b.kind === "event")) && (
         <div className="flex flex-wrap gap-2">
@@ -261,7 +231,6 @@ export default async function ProBookingsPage({
                   {t("receivedAt", {
                     date: new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Casablanca" }).format(b.createdAt ?? new Date()),
                   })}
-                  {b.source && <> · {t("source", { source: sourceLabel[b.source] ?? sourceLabel.other })}</>}
                 </p>
 
                 {status === "pending" && (

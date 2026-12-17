@@ -79,15 +79,6 @@ export async function sendBookingCustomerEmail(kind: CustomerEmailKind, ctx: Boo
 
 // ---- To the pro, in French like the other pro e-mails ----
 
-const SOURCE_LABELS: Record<string, string> = {
-  instagram: "Instagram",
-  facebook: "Facebook",
-  tiktok: "TikTok",
-  whatsapp: "WhatsApp",
-  qr: "QR code",
-  site: "fiche WeTravelGo",
-};
-
 export async function sendBookingProEmail(
   kind: "new" | "reminder" | "customerCancelled",
   to: string,
@@ -96,7 +87,6 @@ export async function sendBookingProEmail(
   const { booking: b, businessName } = ctx;
   const details = detailRows(b, "fr", ctx.rental);
   details.push(["Client", `${b.customerName} — ${b.customerPhone} — ${b.customerEmail}`]);
-  if (b.source) details.push(["Provenance", SOURCE_LABELS[b.source] ?? "autre"]);
 
   const texts = {
     new: {

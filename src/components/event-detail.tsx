@@ -101,7 +101,7 @@ export function EventDetail({
           <div className="mt-5 flex flex-wrap gap-3">
             {canBook && (
               <a
-                href={`/reserver/evenement/${event.slug}?src=site&lang=${locale}`}
+                href={`/reserver/evenement/${event.slug}?lang=${locale}`}
                 className="inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white hover:bg-terracotta/90"
               >
                 <Ticket size={16} /> {labels.book}

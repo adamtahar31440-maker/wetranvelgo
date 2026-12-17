@@ -35,7 +35,6 @@ import { AiDescriptionField } from "@/components/ai-description-field";
 import { AddressLocationPicker } from "@/components/address-location-picker";
 import { cn } from "@/lib/utils";
 import { CalendarCheck, CalendarDays, QrCode } from "lucide-react";
-import { activateBooking } from "@/lib/booking-actions";
 import { getPendingBookingsCount } from "@/lib/bookings";
 import { establishmentBookingUrl } from "@/lib/booking-utils";
 import { ShareLinkCard } from "@/components/booking/share-link-card";
@@ -315,16 +314,12 @@ export default async function ProDashboardPage({
                   </Link>
                 </>
               ) : (
-                <form action={activateBooking}>
-                  <input type="hidden" name="establishmentId" value={myEstablishment.id} />
-                  <input type="hidden" name="locale" value={locale} />
-                  <button
-                    type="submit"
-                    className="w-full rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-                  >
-                    {tBooking("activate")}
-                  </button>
-                </form>
+                <Link
+                  href={`/${locale}/pro/dashboard/reservations/reglages?establishment=${myEstablishment.id}`}
+                  className="rounded-full bg-terracotta px-4 py-2 text-center text-sm font-semibold text-white hover:opacity-90"
+                >
+                  {tBooking("activate")}
+                </Link>
               )}
             </div>
           </div>

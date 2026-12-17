@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { bookings, categories, establishments, events, professionals } from "@/db/schema";
 import { sendBookingCustomerEmail, sendBookingProEmail, type BookingEmailContext } from "@/lib/booking-email";
 import { getOfferById, type BookingRow } from "@/lib/bookings";
+import { getTemplate } from "@/lib/booking-templates";
 
 // Remind the pro once a request has waited this long without an answer.
 const REMIND_AFTER_HOURS = 3;
@@ -31,7 +32,10 @@ export async function bookingEmailContext(b: BookingRow): Promise<BookingEmailCo
   }
   if (b.offerId) {
     const offer = await getOfferById(b.offerId);
-    if (offer) itemTitleForCustomer = offer.name[b.locale] ?? offer.name.fr;
+    if (offer) {
+      itemTitleForCustomer = offer.name[b.locale] ?? offer.name.fr;
+      rental = getTemplate(offer.template).rental;
+    }
   }
   return { booking: b, businessName, itemTitleForCustomer, rental, proEmail: pro?.email ?? null };
 }

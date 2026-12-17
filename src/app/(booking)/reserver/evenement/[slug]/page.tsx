@@ -30,10 +30,10 @@ export default async function EventBookingPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ lang?: string; src?: string }>;
+  searchParams: Promise<{ lang?: string }>;
 }) {
   const { slug } = await params;
-  const { lang, src } = await searchParams;
+  const { lang } = await searchParams;
   const event = await getBookableEvent(slug);
   if (!event) notFound();
 
@@ -80,9 +80,7 @@ export default async function EventBookingPage({
             maxGuests: Math.min(EVENT_MAX_GUESTS, placesLeft ?? EVENT_MAX_GUESTS),
           }}
           window={{ today, earliestDate: today, lastDate: today, vacationStart: null, vacationEnd: null }}
-          rental={false}
           locale={locale}
-          src={src ?? null}
           contactHref={contactHref}
         />
       )}

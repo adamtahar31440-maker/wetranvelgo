@@ -316,6 +316,10 @@ export const events = pgTable("events", {
 export const bookingOffers = pgTable("booking_offers", {
   id: serial("id").primaryKey(),
   establishmentId: integer("establishment_id").notNull(),
+  // What it is for the pro and the customer (table, room, treatment... see
+  // booking-templates.ts): decides the fields shown, whether a price makes
+  // sense and its unit. "kind" below follows from it.
+  template: varchar("template", { length: 24 }).notNull().default("other"),
   kind: varchar("kind", { length: 8 }).notNull().default("slot"), // slot|stay
   name: jsonb("name").$type<Localized>().notNull(),
   description: jsonb("description").$type<Localized>(),
@@ -323,6 +327,7 @@ export const bookingOffers = pgTable("booking_offers", {
   // Largest party one request may be for — bigger groups are sent to the
   // pro's WhatsApp/phone instead.
   maxGuests: integer("max_guests").notNull().default(10),
+  durationMinutes: integer("duration_minutes"), // shown to customers (massage 1 h, lesson 1 h 30...)
   // Minutes between two bookable times (15/30/60...), "slot" offers only.
   slotInterval: integer("slot_interval").notNull().default(30),
   // Optional quota, set by the pro. "slot" offers: people, counted per time

@@ -22,7 +22,6 @@ import {
 } from "@/lib/bookings";
 import {
   addDays,
-  defaultKindForCategory,
   earliestBookable,
   isValidDate,
   isValidTime,
@@ -38,6 +37,10 @@ import { translateFields } from "@/lib/translate";
 import { ALL_LOCALES } from "@/lib/localized-form";
 import { truncate } from "@/lib/truncate";
 import { toBookingLocale } from "@/lib/booking-i18n";
+import { ALL_PRESETS, getTemplate, presetsForEstablishment, type BookingTemplate } from "@/lib/booking-templates";
+import frMessages from "../../messages/fr.json";
+
+const FR_BOOKING = frMessages.booking;
 
 // Largest party for an event request (events have no per-offer setting).
 const EVENT_MAX_GUESTS = 20;
@@ -264,39 +267,52 @@ function settingsPath(locale: string, establishmentId: number) {
   return `/${locale}/pro/dashboard/reservations/reglages?establishment=${establishmentId}`;
 }
 
-// French default offer for a business switching bookings on for the first
-// time — "Table" for a restaurant, "Chambre" for a hotel... — so the link
-// works right away; the pro then edits it or adds more.
-const DEFAULT_OFFER_NAMES: Record<string, string> = {
-  restaurant: "Table",
-  hebergement: "Chambre",
-  activite: "Activité",
-  "bien-etre": "Soin",
-  "location-vehicules": "Location de véhicule",
-  "agences-immobilieres": "Visite d'un bien",
-  shopping: "Rendez-vous",
-};
+function offerValuesFromTemplate(template: BookingTemplate) {
+  return {
+    template: template.key,
+    kind: template.kind,
+    maxGuests: template.defaults.maxGuests,
+    slotInterval: template.defaults.slotInterval,
+    capacity: template.defaults.capacity,
+    capacityScope: template.defaults.capacityScope,
+    durationMinutes: template.defaults.durationMinutes,
+  };
+}
 
+// First activation: "Que vos clients peuvent-ils réserver chez vous ?" — one
+// offer per checked activity (Table, Chambre, Hammam...), named in French
+// (the canonical language) and translated in the background.
 export async function activateBooking(formData: FormData) {
   const establishmentId = Number(formData.get("establishmentId"));
   const locale = String(formData.get("locale") ?? "fr");
   const { est } = await requireOwnEstablishment(establishmentId);
   const db = getDb();
-  await db.update(establishments).set({ bookingEnabled: true }).where(eq(establishments.id, est.id));
 
   const existing = await getOffers(est.id);
   if (existing.length === 0) {
     const [cat] = await db.select().from(categories).where(eq(categories.id, est.categoryId));
-    const kind = defaultKindForCategory(cat?.type);
-    const name = DEFAULT_OFFER_NAMES[cat?.type ?? ""] ?? "Réservation";
-    const [offer] = await db
-      .insert(bookingOffers)
-      .values({ establishmentId: est.id, kind, name: { fr: name }, maxGuests: kind === "stay" ? 6 : 10 })
-      .returning();
-    waitUntil(translateOffer(offer.id, name, null));
+    const offered = presetsForEstablishment(cat?.type, est);
+    const checked = new Set(formData.getAll("presets").map(String));
+    const picked = [...offered, ...ALL_PRESETS].filter(
+      (p, i, all) => checked.has(p.id) && all.findIndex((q) => q.id === p.id) === i
+    );
+    const otherName = field(formData, "otherName", 120);
+    const toCreate = picked.map((p) => ({ template: getTemplate(p.template), name: FR_BOOKING[p.nameKey as keyof typeof FR_BOOKING] as string }));
+    if (otherName) toCreate.push({ template: getTemplate("other"), name: otherName });
+    if (toCreate.length === 0) redirect(`${settingsPath(locale, est.id)}&error=nothing`);
+
+    for (const [order, item] of toCreate.entries()) {
+      const [offer] = await db
+        .insert(bookingOffers)
+        .values({ ...offerValuesFromTemplate(item.template), establishmentId: est.id, name: { fr: item.name }, order })
+        .returning();
+      waitUntil(translateOffer(offer.id, item.name, null));
+    }
   }
+
+  await db.update(establishments).set({ bookingEnabled: true }).where(eq(establishments.id, est.id));
   revalidatePath("/", "layout");
-  redirect(settingsPath(locale, est.id));
+  redirect(`${settingsPath(locale, est.id)}&saved=1`);
 }
 
 export async function setBookingEnabled(establishmentId: number, enabled: boolean) {
@@ -346,6 +362,7 @@ async function translateOffer(offerId: number, name: string | null, description:
 }
 
 const SLOT_INTERVALS = [15, 20, 30, 45, 60, 90, 120];
+const DURATIONS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300, 360, 480, 600];
 
 export async function saveOffer(formData: FormData) {
   const establishmentId = Number(formData.get("establishmentId"));
@@ -360,20 +377,26 @@ export async function saveOffer(formData: FormData) {
   const name = field(formData, "name", 120);
   if (!name) throw new Error("Missing name");
   const description = field(formData, "description", 500);
-  const kind = formData.get("kind") === "stay" ? "stay" : "slot";
+  const template = getTemplate(String(formData.get("template") ?? existing?.template ?? "other"));
+  // Only a free-form "Autre" offer lets the pro choose slot vs stay.
+  const kind = template.key === "other" ? (formData.get("kind") === "stay" ? "stay" : "slot") : template.kind;
   const interval = Number(formData.get("slotInterval"));
   const capacityRaw = String(formData.get("capacity") ?? "").trim();
-  const scope = String(formData.get("capacityScope"));
+  const scope = String(formData.get("capacityScope") ?? "");
   const priceRaw = String(formData.get("priceMad") ?? "").trim();
+  const durationRaw = Number(formData.get("durationMinutes"));
   const customHours = formData.get("hoursMode") === "custom";
 
   const values = {
+    template: template.key,
     kind,
-    priceMad: priceRaw ? intIn(priceRaw, 0, 1_000_000, 0) : null,
-    maxGuests: intIn(formData.get("maxGuests"), 1, 500, 10),
-    slotInterval: SLOT_INTERVALS.includes(interval) ? interval : 30,
+    // A table (or a visit...) never carries a price, whatever was posted.
+    priceMad: template.price !== "none" && priceRaw ? intIn(priceRaw, 0, 1_000_000, 0) : null,
+    maxGuests: intIn(formData.get("maxGuests"), 1, 500, template.defaults.maxGuests),
+    slotInterval: SLOT_INTERVALS.includes(interval) ? interval : template.defaults.slotInterval,
     capacity: capacityRaw ? intIn(capacityRaw, 1, 100_000, 1) : null,
-    capacityScope: ["slot", "service", "day"].includes(scope) ? scope : "service",
+    capacityScope: ["slot", "service", "day"].includes(scope) ? scope : template.defaults.capacityScope,
+    durationMinutes: template.hasDuration && DURATIONS.includes(durationRaw) ? durationRaw : null,
     hours: customHours ? truncate(String(formData.get("hours") ?? ""), 2000) || null : null,
     active: formData.get("active") === "on",
   };
