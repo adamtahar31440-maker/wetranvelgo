@@ -17,7 +17,9 @@ import {
   Snowflake,
   PawPrint,
   QrCode,
+  CalendarCheck,
 } from "lucide-react";
+import { getActiveOffers } from "@/lib/bookings";
 import { buildSubcategoryMap, subcategoryLabel, priceLevelLabel } from "@/lib/labels";
 import { qrFeatureLabel } from "@/lib/qr-feature-label";
 import { hasDigitalCatalog } from "@/lib/digital-menu";
@@ -200,14 +202,17 @@ export default async function EstablishmentPage({
   const e = await getEstablishmentBySlug(slug, city.id, { publicOnly: true });
   if (!e) notFound();
 
-  const [t, tNav, tDash, similar, badges, subcategories] = await Promise.all([
+  const [t, tNav, tDash, tBookingPage, similar, badges, subcategories, bookingOffers] = await Promise.all([
     getTranslations("establishment"),
     getTranslations("nav"),
     getTranslations("dashboard"),
+    getTranslations("bookingPage"),
     getSimilarEstablishments(e.categoryId, city.id, e.slug),
     getLabelBadges(e.id),
     getSubcategories(cat.id),
+    e.bookingEnabled ? getActiveOffers(e.id) : Promise.resolve([]),
   ]);
+  const canBook = e.bookingEnabled && bookingOffers.length > 0;
   const subcategoryMap = buildSubcategoryMap(subcategories);
   const activeBadges = badges.filter((b) => b.status === "active");
 
@@ -509,6 +514,14 @@ export default async function EstablishmentPage({
             </div>
           )}
           <div className="mt-5 flex flex-col gap-2">
+            {canBook && (
+              <a
+                href={`/reserver/${e.slug}?src=site&lang=${locale}`}
+                className="flex items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-3 text-base font-semibold text-white shadow-sm hover:opacity-90"
+              >
+                <CalendarCheck size={18} /> {tBookingPage("title")}
+              </a>
+            )}
             {e.menuTranslationEnabled && hasDigitalCatalog(e) && (
               <a
                 href={`/menu/${e.slug}`}

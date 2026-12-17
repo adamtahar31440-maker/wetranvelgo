@@ -21,6 +21,7 @@ export async function EventForm({
 }) {
   const t = await getTranslations("events");
   const tDash = await getTranslations("dashboard");
+  const tBooking = await getTranslations("booking");
   const priceType = event?.isFree ? "free" : event?.priceMad != null ? "paid" : event ? "unspecified" : "free";
   const establishmentId = event ? event.establishmentId ?? "" : defaultEstablishmentId ?? establishments[0]?.id ?? "";
 
@@ -117,19 +118,28 @@ export async function EventForm({
         </div>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={labelClass} htmlFor="ev-booking">{t("fieldBookingUrl")}</label>
+      <fieldset className="rounded-xl bg-sand/30 p-4">
+        <legend className="sr-only">{tBooking("eventBookingTitle")}</legend>
+        <label className="flex items-start gap-2 text-sm font-semibold text-ocean-dark">
+          <input type="checkbox" name="bookingEnabled" defaultChecked={event?.bookingEnabled ?? false} className="mt-1" />
+          {tBooking("eventBookingEnable")}
+        </label>
+        <p className="mt-1 ms-6 text-xs text-foreground/60">{tBooking("eventBookingHint")}</p>
+        <div className="mt-3 ms-6 max-w-xs">
+          <label className={labelClass} htmlFor="ev-capacity">{tBooking("eventCapacity")}</label>
           <input
-            id="ev-booking"
-            type="url"
-            name="bookingUrl"
-            maxLength={255}
-            placeholder="https://"
-            defaultValue={event?.bookingUrl ?? ""}
+            id="ev-capacity"
+            type="number"
+            name="bookingCapacity"
+            min={1}
+            step={1}
+            defaultValue={event?.bookingCapacity ?? ""}
             className={inputClass}
           />
         </div>
+      </fieldset>
+
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="ev-phone">{t("fieldPhone")}</label>
           <input id="ev-phone" type="tel" name="phone" maxLength={64} defaultValue={event?.phone ?? ""} className={inputClass} />

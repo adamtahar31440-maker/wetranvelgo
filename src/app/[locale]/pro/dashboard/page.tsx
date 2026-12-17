@@ -34,7 +34,11 @@ import { PRICE_LEVELS, priceLevelLabel, buildSubcategoryMap, subcategoryLabel, f
 import { AiDescriptionField } from "@/components/ai-description-field";
 import { AddressLocationPicker } from "@/components/address-location-picker";
 import { cn } from "@/lib/utils";
-import { CalendarDays, QrCode } from "lucide-react";
+import { CalendarCheck, CalendarDays, QrCode } from "lucide-react";
+import { activateBooking } from "@/lib/booking-actions";
+import { getPendingBookingsCount } from "@/lib/bookings";
+import { establishmentBookingUrl } from "@/lib/booking-utils";
+import { ShareLinkCard } from "@/components/booking/share-link-card";
 
 const inputClass = "w-full rounded-lg border border-black/10 px-3 py-2 text-sm outline-none focus:border-ocean-dark";
 const labelClass = "mb-1 block text-xs font-semibold text-foreground/60";
@@ -168,6 +172,8 @@ export default async function ProDashboardPage({
   const subcategoryMap = buildSubcategoryMap(myEstablishmentSubcategories);
   const activityOptions = flattenSubcategories(categories, subcategoriesByCategory);
   const tEvents = await getTranslations("events");
+  const tBooking = await getTranslations("booking");
+  const pendingBookings = await getPendingBookingsCount(professional.id);
 
   // Shared by the main catalog editor and each extra QR section's.
   const menuEditorLabels = {
@@ -264,6 +270,75 @@ export default async function ProDashboardPage({
           </Link>
         )}
       </section>
+
+      {myEstablishment && (
+        <section className="space-y-4 rounded-2xl border border-black/5 bg-white p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3">
+              <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden />
+              <div>
+                <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ocean-dark">
+                  {tBooking("cardTitle")} — {myEstablishment.name.fr}
+                  {myEstablishment.bookingEnabled && (
+                    <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+                      {tBooking("activeBadge")}
+                    </span>
+                  )}
+                </h2>
+                {myEstablishment.bookingEnabled ? (
+                  <p className={cn("mt-1 text-sm", pendingBookings > 0 ? "font-semibold text-terracotta" : "text-foreground/60")}>
+                    {tBooking("pendingCount", { count: pendingBookings })}
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-1 text-sm font-medium text-foreground/80">{tBooking("cardPitchTitle")}</p>
+                    <p className="mt-1 text-sm text-foreground/60">{tBooking("cardPitchBody")}</p>
+                    <p className="mt-2 text-xs text-foreground/50">{tBooking("cardNotForYou")}</p>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2">
+              {myEstablishment.bookingEnabled ? (
+                <>
+                  <Link
+                    href={`/${locale}/pro/dashboard/reservations`}
+                    className="rounded-full bg-ocean-dark px-4 py-2 text-center text-sm font-semibold text-white hover:bg-ocean"
+                  >
+                    {tBooking("manage")}
+                  </Link>
+                  <Link
+                    href={`/${locale}/pro/dashboard/reservations/reglages?establishment=${myEstablishment.id}`}
+                    className="rounded-full border border-black/10 px-4 py-2 text-center text-sm font-semibold text-ocean-dark hover:bg-black/5"
+                  >
+                    {tBooking("settings")}
+                  </Link>
+                </>
+              ) : (
+                <form action={activateBooking}>
+                  <input type="hidden" name="establishmentId" value={myEstablishment.id} />
+                  <input type="hidden" name="locale" value={locale} />
+                  <button
+                    type="submit"
+                    className="w-full rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                  >
+                    {tBooking("activate")}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+          {myEstablishment.bookingEnabled && (
+            <ShareLinkCard
+              url={establishmentBookingUrl(myEstablishment.slug)}
+              title={tBooking("linkTitle")}
+              hint={tBooking("linkHint")}
+              inactiveNote={myEstablishment.status !== "active" ? tBooking("linkInactive") : null}
+              qrFileName={`reservation-${myEstablishment.slug}`}
+            />
+          )}
+        </section>
+      )}
 
       {myEstablishment && (
         <ProfileCompletionCard establishment={myEstablishment} categoryType={myEstablishmentCategoryType} locale={locale} />

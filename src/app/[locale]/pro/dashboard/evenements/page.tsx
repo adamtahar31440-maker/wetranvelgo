@@ -9,6 +9,8 @@ import { deleteOwnEvent } from "@/lib/event-actions";
 import { ConfirmSubmitButton } from "@/components/admin/confirm-button";
 import { UpdateSuccessBanner } from "@/components/update-success-banner";
 import { cn } from "@/lib/utils";
+import { eventBookingUrl } from "@/lib/booking-utils";
+import { ShareLinkCard } from "@/components/booking/share-link-card";
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700",
@@ -27,6 +29,7 @@ export default async function ProEventsPage({
   const { saved } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations("events");
+  const tBooking = await getTranslations("booking");
 
   const user = await safeCurrentUser();
   const professional = user ? await getProfessionalByClerkId(user.id) : null;
@@ -114,6 +117,19 @@ export default async function ProEventsPage({
                     {" · "}
                     {e.isFree ? t("free") : e.priceMad != null ? `${e.priceMad} MAD` : t("priceUnspecified")}
                   </p>
+                  {e.bookingEnabled && !isEventOver({ startsAt: e.startsAt, endsAt: null }) && (
+                    <div className="mt-3">
+                      {e.status === "approved" ? (
+                        <ShareLinkCard
+                          url={eventBookingUrl(e.slug)}
+                          title={tBooking("eventLink")}
+                          qrFileName={`reservation-${e.slug}`}
+                        />
+                      ) : (
+                        <p className="text-xs text-foreground/50">{tBooking("eventLinkPending")}</p>
+                      )}
+                    </div>
+                  )}
                   {e.status === "rejected" && e.rejectionReason && (
                     <p className="mt-1 text-xs text-red-700">{t("rejectionReason", { reason: e.rejectionReason })}</p>
                   )}

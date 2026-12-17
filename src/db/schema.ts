@@ -10,6 +10,7 @@ import {
   integer,
   date,
   unique,
+  index,
 } from "drizzle-orm/pg-core";
 
 // Localized text is stored as JSONB: { fr: "...", en: "...", ar: "..." }
@@ -135,6 +136,11 @@ export const establishments = pgTable("establishments", {
   // "Votre fiche est incomplète" reminders already sent (max 2) — see /api/cron/profile-reminders.
   completionRemindersSent: integer("completion_reminders_sent").notNull().default(0),
   lastCompletionReminderAt: timestamp("last_completion_reminder_at"),
+  // Booking requests (no payment) through the shareable /reserver/{slug} link —
+  // see booking_offers/bookings below. Off until the pro switches it on.
+  bookingEnabled: boolean("booking_enabled").notNull().default(false),
+  bookingMinNoticeHours: integer("booking_min_notice_hours").notNull().default(2),
+  bookingMaxDaysAhead: integer("booking_max_days_ahead").notNull().default(90),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   unique().on(table.cityId, table.slug),
@@ -287,12 +293,93 @@ export const events = pgTable("events", {
   coverImage: varchar("cover_image", { length: 255 }),
   bookingUrl: varchar("booking_url", { length: 255 }),
   phone: varchar("phone", { length: 64 }),
+  // Booking requests through WeTravelGo (/reserver/evenement/{slug}) instead
+  // of / on top of the external bookingUrl. Null capacity = unlimited.
+  bookingEnabled: boolean("booking_enabled").notNull().default(false),
+  bookingCapacity: integer("booking_capacity"),
   status: varchar("status", { length: 16 }).notNull().default("pending"), // pending|approved|rejected
   rejectionReason: text("rejection_reason"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   unique().on(table.cityId, table.slug),
+]);
+
+// ---- Booking requests (no online payment) ----
+
+// What a pro lets people book: a table, a room, a hammam, a surf lesson... A
+// business has ONE share link (/reserver/{slug}); with several offers (a
+// hotel's rooms + restaurant + hammam) the customer picks one first, each
+// offer keeping its own schedule.
+// "slot" = one date + a time (restaurant, spa, activity), "stay" = arrival +
+// departure dates (rooms, car rental).
+export const bookingOffers = pgTable("booking_offers", {
+  id: serial("id").primaryKey(),
+  establishmentId: integer("establishment_id").notNull(),
+  kind: varchar("kind", { length: 8 }).notNull().default("slot"), // slot|stay
+  name: jsonb("name").$type<Localized>().notNull(),
+  description: jsonb("description").$type<Localized>(),
+  priceMad: integer("price_mad"), // indicative only, nothing is charged
+  // Largest party one request may be for — bigger groups are sent to the
+  // pro's WhatsApp/phone instead.
+  maxGuests: integer("max_guests").notNull().default(10),
+  // Minutes between two bookable times (15/30/60...), "slot" offers only.
+  slotInterval: integer("slot_interval").notNull().default(30),
+  // Optional quota, set by the pro. "slot" offers: people, counted per time
+  // slot, per service (one opening range of the day, e.g. lunch/dinner) or per
+  // day — see capacityScope. "stay" offers: units (rooms, cars) per night/day.
+  // Pending + confirmed requests use it up; once reached the slot shows "Complet".
+  // Null = no quota, the pro accepts/declines each request by hand.
+  capacity: integer("capacity"),
+  capacityScope: varchar("capacity_scope", { length: 8 }).notNull().default("service"), // slot|service|day
+  // Own schedule for this offer (same "Lundi: 10:00–19:00" format as
+  // establishments.hours.fr) — a hotel's spa and restaurant don't keep the
+  // same hours. Null = use the establishment's opening hours.
+  hours: text("hours"),
+  active: boolean("active").notNull().default(true),
+  order: integer("order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("booking_offers_establishment_idx").on(table.establishmentId),
+]);
+
+// One booking request — for one of an establishment's offers, or for an event. Offer/event titles are copied at request time so
+// the history stays readable if they're edited or deleted later. Dates/times
+// are the city's local wall-clock values, like events.
+export const bookings = pgTable("bookings", {
+  id: serial("id").primaryKey(),
+  professionalId: integer("professional_id").notNull(),
+  establishmentId: integer("establishment_id"),
+  offerId: integer("offer_id"),
+  eventId: integer("event_id"),
+  itemTitle: varchar("item_title", { length: 200 }).notNull(),
+  kind: varchar("kind", { length: 8 }).notNull(), // slot|stay|event
+  date: date("date"),
+  time: varchar("time", { length: 5 }), // "20:30"
+  endDate: date("end_date"),
+  guests: integer("guests").notNull().default(1),
+  customerName: varchar("customer_name", { length: 160 }).notNull(),
+  customerEmail: varchar("customer_email", { length: 255 }).notNull(),
+  customerPhone: varchar("customer_phone", { length: 64 }).notNull(),
+  message: text("message"),
+  locale: varchar("locale", { length: 8 }).notNull().default("fr"),
+  source: varchar("source", { length: 24 }), // instagram|facebook|tiktok|whatsapp|qr|site|...
+  status: varchar("status", { length: 16 }).notNull().default("pending"), // pending|confirmed|declined|cancelled|expired
+  cancelledBy: varchar("cancelled_by", { length: 16 }), // customer|pro
+  proMessage: text("pro_message"),
+  // A request left unanswered stops holding seats at this moment (24h after it
+  // was sent, or the booked time if sooner) and is then marked "expired".
+  expiresAt: timestamp("expires_at").notNull(),
+  // When the pro was nudged about this still-unanswered request.
+  reminderSentAt: timestamp("reminder_sent_at"),
+  // Secret for the customer's own status/cancel page (/reservation/{token}).
+  token: varchar("token", { length: 64 }).notNull().unique(),
+  respondedAt: timestamp("responded_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("bookings_professional_idx").on(table.professionalId),
+  index("bookings_offer_date_idx").on(table.offerId, table.date),
+  index("bookings_event_idx").on(table.eventId),
 ]);
 
 export const favorites = pgTable("favorites", {

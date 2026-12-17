@@ -28,6 +28,8 @@ import {
   labelBadges,
   labelApplications,
   siteSections,
+  bookingOffers,
+  bookings,
   events,
 } from "@/db/schema";
 import { can, ADMIN_ROLES, type Role } from "@/lib/roles";
@@ -94,6 +96,8 @@ export async function setMenuTranslationEnabled(id: number, enabled: boolean) {
 export async function deleteEstablishment(id: number) {
   await requireRole("establishments");
   const db = getDb();
+  await db.delete(bookingOffers).where(eq(bookingOffers.establishmentId, id));
+  await db.delete(bookings).where(eq(bookings.establishmentId, id));
   await db.delete(establishments).where(eq(establishments.id, id));
   revalidatePath("/", "layout");
 }
@@ -791,8 +795,10 @@ export async function deleteProfessional(id: number) {
     await db.delete(favorites).where(eq(favorites.establishmentId, est.id));
     await db.delete(labelEvaluations).where(eq(labelEvaluations.establishmentId, est.id));
     await db.delete(labelBadges).where(eq(labelBadges.establishmentId, est.id));
+    await db.delete(bookingOffers).where(eq(bookingOffers.establishmentId, est.id));
   }
 
+  await db.delete(bookings).where(eq(bookings.professionalId, id));
   await db.delete(labelApplications).where(eq(labelApplications.professionalId, id));
   await db.delete(events).where(eq(events.professionalId, id));
   await db.delete(establishments).where(eq(establishments.professionalId, id));

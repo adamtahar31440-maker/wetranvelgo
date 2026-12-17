@@ -98,7 +98,11 @@ export async function saveOwnEvent(formData: FormData) {
     isFree: priceType === "free",
     priceMad,
     coverImage: uploadedImageUrl(optional(formData, "coverImage", 255)),
-    bookingUrl: httpUrl(optional(formData, "bookingUrl", 255)),
+    // No external booking links any more: bookings go through WeTravelGo
+    // (/reserver/evenement/{slug}), optionally capped to a number of seats.
+    bookingUrl: null,
+    bookingEnabled: formData.get("bookingEnabled") === "on",
+    bookingCapacity: Number(formData.get("bookingCapacity")) > 0 ? Math.round(Number(formData.get("bookingCapacity"))) : null,
     phone: optional(formData, "phone", 64),
     status: "pending",
     rejectionReason: null,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Phone, Store, Ticket } from "lucide-react";
+import { ArrowLeft, CalendarDays, MapPin, Phone, Store, Ticket } from "lucide-react";
 import { formatEventRange, isEventOver, type EventRow } from "@/lib/events";
 
 export function EventDetail({
@@ -29,6 +29,8 @@ export function EventDetail({
   const description = event.description[locale] ?? event.description.fr;
   const place = event.location || organizer?.address;
   const price = event.isFree ? labels.free : event.priceMad != null ? `${event.priceMad} MAD` : null;
+  // WeTravelGo bookings close once the event has started.
+  const canBook = event.bookingEnabled && !isEventOver({ startsAt: event.startsAt, endsAt: null });
 
   return (
     <div>
@@ -95,16 +97,14 @@ export function EventDetail({
           )}
         </dl>
 
-        {(event.bookingUrl || event.phone) && (
+        {(canBook || event.phone) && (
           <div className="mt-5 flex flex-wrap gap-3">
-            {event.bookingUrl && (
+            {canBook && (
               <a
-                href={event.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
+                href={`/reserver/evenement/${event.slug}?src=site&lang=${locale}`}
                 className="inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-sm font-semibold text-white hover:bg-terracotta/90"
               >
-                <ExternalLink size={16} /> {labels.book}
+                <Ticket size={16} /> {labels.book}
               </a>
             )}
             {event.phone && (

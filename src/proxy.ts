@@ -25,6 +25,12 @@ export default clerkMiddleware(async (auth, req) => {
   if (req.nextUrl.pathname.startsWith("/menu/")) {
     return NextResponse.next();
   }
+  // Same for the booking links pros share on social networks (/reserver/...)
+  // and the customer's status page (/reservation/...): language is picked
+  // per visitor on the page itself.
+  if (req.nextUrl.pathname.startsWith("/reserver/") || req.nextUrl.pathname.startsWith("/reservation/")) {
+    return NextResponse.next();
+  }
   if (isProtectedRoute(req)) {
     const { userId } = await auth();
     if (!userId) {

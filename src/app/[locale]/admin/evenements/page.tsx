@@ -82,10 +82,11 @@ export default async function AdminEventsPage({ params }: { params: Promise<{ lo
                   {e.description.fr && (
                     <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm text-foreground/70">{e.description.fr}</p>
                   )}
-                  {(e.bookingUrl || e.phone) && (
+                  {(e.bookingEnabled || e.phone) && (
                     <p className="mt-1 break-all text-xs text-foreground/50">
-                      {e.bookingUrl}
-                      {e.bookingUrl && e.phone && " · "}
+                      {e.bookingEnabled &&
+                        `Réservations WeTravelGo${e.bookingCapacity != null ? ` (${e.bookingCapacity} places)` : ""}`}
+                      {e.bookingEnabled && e.phone && " · "}
                       {e.phone}
                     </p>
                   )}
