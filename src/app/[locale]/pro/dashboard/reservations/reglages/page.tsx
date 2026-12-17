@@ -7,9 +7,9 @@ import { getProfessionalByClerkId, getEstablishmentsByProfessionalId, getAllCate
 import { getOffers } from "@/lib/bookings";
 import { activateBooking, deleteOffer, saveBookingRules, setBookingEnabled } from "@/lib/booking-actions";
 import { establishmentBookingUrl } from "@/lib/booking-utils";
-import { ALL_PRESETS, presetsForEstablishment } from "@/lib/booking-templates";
+import { ALL_PRESETS, presetsForEstablishment, templateNameKey } from "@/lib/booking-templates";
 import { ShareLinkCard } from "@/components/booking/share-link-card";
-import { OfferForm, templateNameKey } from "@/components/booking/offer-form";
+import { OfferForm } from "@/components/booking/offer-form";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmSubmitButton } from "@/components/admin/confirm-button";
 import { UpdateSuccessBanner } from "@/components/update-success-banner";

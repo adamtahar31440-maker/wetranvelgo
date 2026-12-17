@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { saveOffer } from "@/lib/booking-actions";
-import { ALL_PRESETS, formatDuration, getTemplate, type Preset, type TemplateKey } from "@/lib/booking-templates";
+import { formatDuration, getTemplate, templateNameKey, type Preset, type TemplateKey } from "@/lib/booking-templates";
 import { HoursEditor } from "@/components/hours-editor";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -27,11 +27,6 @@ export type OfferFormValue = {
   hours: string | null;
   active: boolean;
 };
-
-// Label of an offer's type, e.g. "Table", "Chambre", "Autre".
-export function templateNameKey(template: string) {
-  return template === "other" ? "presetOther" : ALL_PRESETS.find((p) => p.template === template)?.nameKey ?? "presetOther";
-}
 
 // One bookable offer. The template (Table, Chambre, Hammam...) decides which
 // fields exist: a table never has a price, a room counts rooms per night, a

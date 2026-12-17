@@ -191,6 +191,12 @@ export function guessTemplate(categoryType: string | null | undefined, kind: str
   }
 }
 
+// Translation key ("booking" namespace) naming an offer's type: "Table",
+// "Chambre", "Autre"... Plain function: used by server pages and client forms.
+export function templateNameKey(template: string) {
+  return template === "other" ? "presetOther" : ALL_PRESETS.find((p) => p.template === template)?.nameKey ?? "presetOther";
+}
+
 export function formatDuration(minutes: number) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
